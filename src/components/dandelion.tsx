@@ -36,12 +36,13 @@ void main() {
 }`;
 
 async function createMorph(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
-  const uniform = gl && fullCanvasShader(gl, FRAGMENT);
-  if (!gl || !uniform) return null;
+  // Images first: a second mount shares the context and would switch programs during the wait
   const images = await Promise.all(
     ["/images/dandelion-ink.webp", "/images/dandelion-real.jpg"].map(loadImage)
   );
+  const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+  const uniform = gl && fullCanvasShader(gl, FRAGMENT);
+  if (!gl || !uniform) return null;
 
   images.forEach((image, unit) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
