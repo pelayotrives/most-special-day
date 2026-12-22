@@ -6,6 +6,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  CarouselSteps,
 } from "@/components/ui/carousel";
 import CardsData from "../utils/cards-data.json";
 
@@ -27,6 +28,7 @@ const Places = () => (
         link="https://www.turismoasturias.es/descubre/costa/villas-marineras/marinera-ortiguera"
       />
     </div>
+    <CarouselSteps className="mt-4" />
   </Carousel>
 );
 

@@ -1,26 +1,12 @@
 import { useEffect, useRef } from "react";
 import { gsap } from "gsap";
 import { MOTION_OK, whileHeld } from "@/lib/scroll";
-
-const VERTEX = `
-attribute vec2 a;
-varying vec2 uv;
-void main() { uv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }`;
+import { fullCanvasShader, loadImage } from "@/lib/webgl";
 
 // `p` is measured in flower radii from the flower centre, so it maps to the same spot in both images.
 const FRAGMENT = `
-precision highp float;
-varying vec2 uv;
 uniform sampler2D ink, real;
 uniform float t;
-
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-  vec2 i = floor(p), f = fract(p);
-  f = f * f * (3. - 2. * f);
-  return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x),
-             mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
 
 void main() {
   vec2 p = vec2(uv.x * 2.5 - 1.25, (1. - uv.y) * 4.3 - 1.2);
@@ -33,7 +19,7 @@ void main() {
 
   // Ink: lines open up and brighten while the background darkens
   vec2 q = p * (1. - .12 * k);
-  vec4 a = texture2D(ink, vec2(.5 + q.x * .4, (480. + 400. * q.y) / 1720.));
+  vec4 a = texture(ink, vec2(.5 + q.x * .4, (480. + 400. * q.y) / 1720.));
   float inkA = a.a * (1. - smoothstep(.45, 1., k));
   vec3 inkC = mix(vec3(.08), vec3(1., .96, .88), max(smoothstep(.1, .55, k), smoothstep(.22, .34, t)));
 
@@ -41,46 +27,21 @@ void main() {
   vec2 s = p * mix(mix(1.5, 1., k), 1., stem) + (n - .5) * .2 * (1. - k);
   s.x -= .14 * smoothstep(.5, 1., s.y) + .05 * smoothstep(1., 3.1, p.y);
   vec2 ph = vec2((530. + 345. * s.x) / 1024., (329. + 345. * s.y) / 683.);
-  vec3 c = texture2D(real, clamp(ph, .002, .985)).rgb;
+  vec3 c = texture(real, clamp(ph, .002, .985)).rgb;
   float edge = smoothstep(0., .04, ph.y) * smoothstep(0., .05, ph.x) * smoothstep(1., .95, ph.x);
   float realA = smoothstep(.05, .45, max(c.r, max(c.g, c.b))) * edge * smoothstep(.2, .95, k);
 
   float alpha = realA + inkA * (1. - realA);
-  gl_FragColor = vec4(c * realA + inkC * inkA * (1. - realA), alpha);
+  color = vec4(c * realA + inkC * inkA * (1. - realA), alpha);
 }`;
 
-const loadImage = async (src: string) => {
-  const image = new Image();
-  image.src = src;
-  await image.decode();
-  return image;
-};
-
 async function createMorph(canvas: HTMLCanvasElement) {
-  const gl = canvas.getContext("webgl", { preserveDrawingBuffer: true });
-  if (!gl) return null;
+  const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
+  const uniform = gl && fullCanvasShader(gl, FRAGMENT);
+  if (!gl || !uniform) return null;
   const images = await Promise.all(
     ["/images/dandelion-ink.webp", "/images/dandelion-real.jpg"].map(loadImage)
   );
-
-  const program = gl.createProgram();
-  for (const [type, source] of [
-    [gl.VERTEX_SHADER, VERTEX],
-    [gl.FRAGMENT_SHADER, FRAGMENT],
-  ] as const) {
-    const shader = gl.createShader(type)!;
-    gl.shaderSource(shader, source);
-    gl.compileShader(shader);
-    gl.attachShader(program, shader);
-  }
-  gl.linkProgram(program);
-  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
-  gl.useProgram(program);
-
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  gl.enableVertexAttribArray(0);
-  gl.vertexAttribPointer(gl.getAttribLocation(program, "a"), 2, gl.FLOAT, false, 0, 0);
 
   images.forEach((image, unit) => {
     gl.activeTexture(gl.TEXTURE0 + unit);
@@ -90,10 +51,10 @@ async function createMorph(canvas: HTMLCanvasElement) {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
   });
-  gl.uniform1i(gl.getUniformLocation(program, "ink"), 0);
-  gl.uniform1i(gl.getUniformLocation(program, "real"), 1);
+  gl.uniform1i(uniform("ink"), 0);
+  gl.uniform1i(uniform("real"), 1);
 
-  const t = gl.getUniformLocation(program, "t");
+  const t = uniform("t");
   return (progress: number) => {
     gl.uniform1f(t, progress);
     gl.drawArrays(gl.TRIANGLES, 0, 3);

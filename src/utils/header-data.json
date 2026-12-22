@@ -1,36 +1,41 @@
 [
   {
     "id": 1,
+    "name": "Gracias",
+    "url": "#tempus"
+  },
+  {
+    "id": 2,
     "name": "Localización",
     "url": "#localizacion"
   },
   {
-    "id": 2,
+    "id": 3,
     "name": "Transporte",
     "url": "#transporte"
   },
   {
-    "id": 3,
+    "id": 4,
     "name": "Alojamiento",
     "url": "#alojamiento"
   },
   {
-    "id": 4,
+    "id": 5,
     "name": "Música",
     "url": "#musica"
   },
   {
-    "id": 5,
+    "id": 6,
     "name": "Regalo",
     "url": "#regalo"
   },
   {
-    "id": 6,
+    "id": 7,
     "name": "Sitios de Interés",
     "url": "#sitios-de-interes"
   },
   {
-    "id": 7,
+    "id": 8,
     "name": "Asistencia",
     "url": "#asistencia"
   }

@@ -1,4 +1,6 @@
-import LinkButton from "./link-button";
+import { CalendarX2 } from "lucide-react";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 
 interface ModalProps {
@@ -8,8 +10,7 @@ interface ModalProps {
   title: string;
   description: string;
   items: string[];
-  closure: string;
-  buttonLink: string;
+  notice: { title: string; text: string };
   buttonText: string;
 }
 
@@ -18,10 +19,9 @@ const Modal = ({
   onClose,
   title,
   description,
-  closure,
   image,
   items,
-  buttonLink,
+  notice,
   buttonText,
 }: ModalProps) => (
   <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
@@ -39,8 +39,12 @@ const Modal = ({
             </li>
           ))}
         </ul>
-        <p className="text-muted-foreground">{closure}</p>
-        <LinkButton text={buttonText} link={buttonLink} />
+        <Alert role="note" className="border-ochre bg-ochre-light">
+          <CalendarX2 className="size-5" aria-hidden />
+          <AlertTitle className="leading-normal">{notice.title}</AlertTitle>
+          <AlertDescription>{notice.text}</AlertDescription>
+        </Alert>
+        <Button disabled>{buttonText}</Button>
       </div>
     </DialogContent>
   </Dialog>

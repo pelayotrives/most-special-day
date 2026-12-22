@@ -26,6 +26,8 @@ type CarouselContextProps = {
   scrollNext: () => void;
   canScrollPrev: boolean;
   canScrollNext: boolean;
+  selected: number;
+  steps: number;
 } & CarouselProps;
 
 const CarouselContext = React.createContext<CarouselContextProps | null>(null);
@@ -53,6 +55,8 @@ const Carousel = React.forwardRef<
   );
   const [canScrollPrev, setCanScrollPrev] = React.useState(false);
   const [canScrollNext, setCanScrollNext] = React.useState(false);
+  const [selected, setSelected] = React.useState(0);
+  const [steps, setSteps] = React.useState(0);
 
   const onSelect = React.useCallback((api: CarouselApi) => {
     if (!api) {
@@ -61,6 +65,8 @@ const Carousel = React.forwardRef<
 
     setCanScrollPrev(api.canScrollPrev());
     setCanScrollNext(api.canScrollNext());
+    setSelected(api.selectedScrollSnap());
+    setSteps(api.scrollSnapList().length);
   }, []);
 
   const scrollPrev = React.useCallback(() => {
@@ -117,6 +123,8 @@ const Carousel = React.forwardRef<
         scrollNext,
         canScrollPrev,
         canScrollNext,
+        selected,
+        steps,
       }}
     >
       <div
@@ -233,6 +241,27 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
 );
 CarouselNext.displayName = "CarouselNext";
 
+const CarouselSteps = ({ className }: { className?: string }) => {
+  const { api, selected, steps } = useCarousel();
+
+  return (
+    <div className={cn("flex", className)}>
+      {Array.from({ length: steps }, (_, step) => (
+        <button
+          key={step}
+          type="button"
+          aria-label={`Ir al paso ${step + 1} de ${steps}`}
+          aria-current={step === selected ? "step" : undefined}
+          onClick={() => api?.scrollTo(step)}
+          className="group flex h-6 w-9 items-center pr-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        >
+          <span className="h-0.5 w-full bg-foreground/20 transition-colors group-hover:bg-foreground/50 group-aria-[current=step]:bg-ochre" />
+        </button>
+      ))}
+    </div>
+  );
+};
+
 export {
   type CarouselApi,
   Carousel,
@@ -240,4 +269,5 @@ export {
   CarouselItem,
   CarouselPrevious,
   CarouselNext,
+  CarouselSteps,
 };

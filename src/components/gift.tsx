@@ -18,11 +18,13 @@ gsap.registerPlugin(SplitText);
 
 const IBAN = "ES18 0239 0806 7737 1665 6826";
 
-const copyIban = () =>
+/** `silent` skips the error: browsers may refuse a copy that no click started. */
+const copyIban = (silent = false) =>
   navigator.clipboard
     .writeText(IBAN)
     .then(() => toast.success("¡IBAN copiado!"))
     .catch((err) => {
+      if (silent) return;
       console.error("Error al copiar el IBAN: ", err);
       toast.error("No se ha podido copiar el IBAN");
     });
@@ -45,14 +47,32 @@ const Gift = () => {
       const { chars } = SplitText.create(".ode", { type: "words,chars" });
       gsap.set(chars, { opacity: 0 });
 
-      // A finger tapping the accordion, once per visit to the section
+      const copyButton = () => root.current?.querySelector<HTMLElement>(".copy");
+      const toCopyButton = (side: "x" | "y") => (_: number, finger: HTMLElement) => {
+        const from = finger.getBoundingClientRect();
+        const to = copyButton()?.getBoundingClientRect() ?? from;
+        return side === "x"
+          ? to.x + to.width / 2 - from.x - from.width / 2
+          : to.y + to.height / 2 - from.y - from.height / 2;
+      };
+
+      // A finger tapping the accordion and then the copy button, once per visit to the section
       const tap = gsap
         .timeline({ paused: true })
         .fromTo(".tap", { opacity: 0, scale: 2.4 }, { opacity: 0.9, scale: 1, duration: 0.45 })
         .to("h3 button", { scale: 0.985, duration: 0.12 })
         .call(() => setOpen("cuenta"))
         .to("h3 button", { scale: 1, duration: 0.2 })
-        .to(".tap", { opacity: 0, scale: 2.8, duration: 0.5 }, "<");
+        .to(".tap", { opacity: 0, scale: 2.8, duration: 0.5 }, "<")
+        .set(".tap", { x: toCopyButton("x"), y: toCopyButton("y"), scale: 2.4 })
+        .to(".tap", { opacity: 0.9, scale: 1, duration: 0.45 })
+        .call(() => {
+          const button = copyButton();
+          if (!button) return;
+          gsap.to(button, { scale: 0.95, duration: 0.12, yoyo: true, repeat: 1 });
+          copyIban(true);
+        })
+        .to(".tap", { opacity: 0, scale: 2.8, duration: 0.5 }, "+=0.12");
 
       const writing = gsap.timeline({
         scrollTrigger: { ...whileHeld("regalo"), start: "top bottom+=20%" },
@@ -109,7 +129,7 @@ const Gift = () => {
         >
           <span
             aria-hidden
-            className="tap pointer-events-none absolute right-[-0.625rem] top-[0.625rem] size-9 rounded-full border-2 border-ochre bg-ochre/40 opacity-0"
+            className="tap pointer-events-none absolute z-10 right-[-0.625rem] top-[0.625rem] size-9 rounded-full border-2 border-ochre bg-ochre/40 opacity-0"
           />
           <AccordionItem value="cuenta">
             <AccordionTrigger>Cuenta bancaria</AccordionTrigger>
@@ -122,7 +142,7 @@ const Gift = () => {
                 <dt className="text-muted-foreground">Banco</dt>
                 <dd>EVO Banco</dd>
               </dl>
-              <Button variant="outline" size="sm" className="mt-5" onClick={copyIban}>
+              <Button variant="outline" size="sm" className="copy mt-5" onClick={() => copyIban()}>
                 <Copy aria-hidden />
                 Copiar IBAN
               </Button>

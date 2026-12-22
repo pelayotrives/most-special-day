@@ -5,6 +5,7 @@ import {
   CarouselItem,
   CarouselNext,
   CarouselPrevious,
+  CarouselSteps,
 } from "@/components/ui/carousel";
 import SlidesData from "../utils/slides-data.json";
 
@@ -37,6 +38,7 @@ const HotelCarousel = () => (
       <CarouselPrevious className="static size-10 translate-y-0" />
       <CarouselNext className="static size-10 translate-y-0" />
     </div>
+    <CarouselSteps className="mt-4" />
   </Carousel>
 );
 

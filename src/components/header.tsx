@@ -33,8 +33,8 @@ const useActiveSection = () => {
 const Header = () => {
   const active = useActiveSection();
 
-  const links = (items: typeof HeaderData, className: string) => (
-    <ul className={`hidden gap-6 text-sm lg:flex xl:gap-8 ${className}`}>
+  const links = (items: typeof HeaderData) => (
+    <ul className="hidden justify-between gap-4 text-sm lg:flex">
       {items.map(({ id, name, url }) => (
         <li key={id}>
           <a
@@ -53,13 +53,13 @@ const Header = () => {
     <header className="sticky top-0 z-40 border-b bg-background/90 backdrop-blur-md">
       <nav
         aria-label="Principal"
-        className="shell flex h-16 items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10"
+        className="shell flex h-16 items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-10 xl:gap-16"
       >
-        {links(HeaderData.slice(0, 3), "")}
+        {links(HeaderData.slice(0, 4))}
         <a href="#inicio" aria-label="Esther y Javier, volver al inicio">
           <img src="/logos/main-logo.svg" alt="" className="h-9 brightness-0" />
         </a>
-        {links(HeaderData.slice(3), "justify-end")}
+        {links(HeaderData.slice(4))}
         {/* MOBILE */}
         <Dialog>
           <DialogTrigger asChild>
@@ -80,7 +80,7 @@ const Header = () => {
                     <a
                       href={url}
                       aria-current={active === url ? "location" : undefined}
-                      className="link-hover block py-2 font-display text-2xl aria-[current=location]:decoration-ochre"
+                      className="link-hover block py-2 font-display text-xl aria-[current=location]:decoration-ochre"
                     >
                       {name}
                     </a>

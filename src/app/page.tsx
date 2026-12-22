@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Toaster } from "react-hot-toast";
 
 // COMPONENTS
+import { throwConfetti } from "@/lib/confetti";
 import Bus from "../components/bus";
 import Carousel from "../components/carousel";
 import Contact, { RSVP_CLOSED } from "../components/form";
@@ -133,7 +134,7 @@ export default function Page() {
           ></iframe>
         </Section>
 
-        <Section id="transporte" title="Transporte" className="bg-muted" hold="h-[70svh]">
+        <Section id="transporte" title="Transporte" className="bg-muted" hold="h-[220svh]">
           <p className="max-w-prose">
             Para vuestra comodidad, vamos a organizar un par de autobuses y así os despreocupáis de
             conducir. El itinerario será el siguiente:
@@ -265,17 +266,22 @@ export default function Page() {
       {/* MODAL */}
       <Modal
         isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
+        onClose={() => {
+          setIsModalOpen(false);
+          throwConfetti();
+        }}
         title="¿Te unes al reto runner?"
         description="Por supuesto, no podía faltar un poco de running antes del enlace. Acompáñanos en este reto y ¡corre por La Braña!"
         image="/images/reto-runner.jpg"
-        closure="Iremos compartiendo entrenamientos y más detalles sobre la carrera más adelante."
+        notice={{
+          title: "La carrera ya se ha celebrado",
+          text: "Las inscripciones están cerradas. ¡Gracias a todos los que corristeis con nosotros!",
+        }}
         items={[
           "Viernes 11 de Julio a las 17:00 horas",
           "12 km y 370 m de desnivel",
           "Salida desde La Caridad y meta en la Iglesia de Nuestra Señora de La Braña",
         ]}
-        buttonLink="mailto:javivb95@hotmail.com?subject=Quiero%20inscribirme%20al%20reto%20runner"
         buttonText="Inscríbete"
       />
       <Footer />
