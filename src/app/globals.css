@@ -63,7 +63,8 @@
 
   /* Cruza en el primer 9 % del ciclo y espera el resto; cada estrella tiene su propio ritmo */
   .shooting-star {
-    @apply absolute h-px w-40 rounded-full bg-gradient-to-r from-transparent to-white opacity-0;
+    @apply absolute h-0.5 w-48 rounded-full bg-gradient-to-r from-transparent to-white opacity-0;
+    filter: drop-shadow(0 0 4px hsl(var(--ochre-light)));
     animation: shooting-star 7s linear 1s infinite;
   }
   @keyframes shooting-star {

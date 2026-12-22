@@ -5,6 +5,9 @@ import Thanks from "../utils/thanks-strokes.json";
 import AudioButton from "./audio";
 import Panel from "./panel";
 
+// GSAP redondea strokeDashoffset a enteros: con pathLength 1 el trazo saldría de golpe
+const PEN_STEPS = 10000;
+
 const Hero = () => {
   const figure = useRef<HTMLElement>(null);
 
@@ -24,7 +27,7 @@ const Hero = () => {
       gsap.utils.toArray<SVGPathElement>("path").forEach((path, i) => {
         const duration = Thanks.strokes[i].length / 5000;
         tl.set(path, { opacity: 1 }, at);
-        tl.fromTo(path, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration }, at);
+        tl.fromTo(path, { strokeDashoffset: PEN_STEPS }, { strokeDashoffset: 0, duration }, at);
         at += duration;
       });
       tl.to({}, { duration: 1 });
@@ -36,7 +39,7 @@ const Hero = () => {
   return (
     <Panel
       id="inicio"
-      hold="h-[180svh]"
+      hold="h-[240svh]"
       className="flex flex-col bg-[linear-gradient(to_bottom,transparent_60%,hsl(var(--ochre))_60%)] py-10 lg:pb-14"
     >
       <div className="shell flex flex-1 flex-col gap-8">
@@ -76,8 +79,8 @@ const Hero = () => {
               <path
                 key={d}
                 d={d}
-                pathLength={1}
-                strokeDasharray="1 1"
+                pathLength={PEN_STEPS}
+                strokeDasharray={PEN_STEPS}
                 className="motion-safe:opacity-0"
               />
             ))}
