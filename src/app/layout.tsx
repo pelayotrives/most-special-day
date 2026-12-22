@@ -43,6 +43,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <div aria-hidden className="intro">
           <span />
           <span />
+          <i className="shooting-star left-[72%] top-[12%] [animation-delay:0.7s]" />
+          <i className="shooting-star left-[44%] top-[30%] [animation-delay:1.05s]" />
           <img src="/logos/main-logo.svg" alt="" />
         </div>
       </body>

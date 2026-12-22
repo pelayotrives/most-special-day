@@ -19,6 +19,7 @@ import Map from "../components/map";
 import Modal from "../components/modal";
 import Panel from "../components/panel";
 import Places from "../components/places";
+import ProgressBar from "../components/progress-bar";
 import Schedule from "../components/schedule";
 import Section from "../components/section";
 import ShootingStars from "../components/shooting-stars";
@@ -277,6 +278,7 @@ export default function Page() {
         buttonText="Inscríbete"
       />
       <Footer />
+      <ProgressBar />
     </>
   );
 }

@@ -84,7 +84,7 @@
 
   /* On every load two black halves close over the page, show the logo and open again */
   .intro {
-    @apply pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden;
+    @apply pointer-events-none fixed inset-0 z-[9999] overflow-hidden motion-reduce:hidden;
     animation: intro-end 0s 2.6s both;
   }
   .intro span {
@@ -138,21 +138,40 @@
     }
   }
 
-  /* The only underline on the site: `link` is always visible, `link-hover` only on hover */
+  /* Text links: an ochre line is drawn on hover; `link` also shows a faint one at rest */
   .link,
   .link-hover {
-    @apply underline decoration-1 underline-offset-4;
-    transition: text-decoration-color 0.2s;
+    background: linear-gradient(hsl(var(--ochre)) 0 0) 0 100% / 0 1px no-repeat;
+    padding-bottom: 2px;
+    transition:
+      background-size 0.35s ease-out,
+      color 0.2s;
   }
   .link {
-    @apply decoration-ochre/60;
+    @apply text-foreground;
+    background-image:
+      linear-gradient(hsl(var(--ochre)) 0 0), linear-gradient(hsl(var(--foreground) / 0.2) 0 0);
+    background-size:
+      0 1px,
+      100% 1px;
   }
-  .link-hover {
-    @apply decoration-transparent;
+  /* Links that leave the site carry the same arrow as the buttons */
+  .link[target]::after {
+    content: "";
+    @apply ml-1 inline-block size-[0.85em] bg-ochre-dark align-[-0.05em] transition-transform duration-300;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 7h10v10M7 17 17 7'/%3E%3C/svg%3E")
+      center / contain no-repeat;
   }
-  :is(.link, .link-hover):is(:hover, :focus-visible),
-  .group:hover .link-hover {
-    @apply decoration-ochre;
+  .link[target]:is(:hover, :focus-visible)::after {
+    transform: translate(2px, -2px);
+  }
+  .link:is(:hover, :focus-visible) {
+    @apply text-ochre-dark;
+    background-size: 100% 1px;
+  }
+  .link-hover:is(:hover, :focus-visible),
+  .group:is(:hover, :focus-visible) .link-hover {
+    background-size: 100% 1px;
   }
 
   /* Side margins shared by the whole page */

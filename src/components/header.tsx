@@ -74,7 +74,7 @@ const Header = () => {
                 onBlur={() => setPointed(undefined)}
                 className="group flex h-11 w-9 items-center px-[3px]"
               >
-                <span className="h-0.5 w-full bg-foreground/20 transition-all group-hover:h-2 group-hover:bg-foreground group-aria-[current=location]:h-2 group-aria-[current=location]:bg-ochre" />
+                <span className="h-0.5 w-full bg-foreground/20 transition-colors group-hover:bg-foreground/50 group-aria-[current=location]:bg-ochre" />
               </a>
             </li>
           ))}
