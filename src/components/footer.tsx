@@ -1,10 +1,10 @@
-const Header = () => {
-  return (
-    <footer className="flex flex-row justify-between items-center w-full py-6 border-t border-t-gray-200 bg-transparent">
-      <img className="brightness-0" src="/logos/main-logo.svg" width={20} alt="Logo" />
-      <p className="text-right text-md font-inter text-black">Esther & Javier | 2025</p>
-    </footer>
-  );
-};
+const Footer = () => (
+  <footer className="bg-foreground py-10 text-background">
+    <div className="shell flex items-center justify-between">
+      <img src="/logos/main-logo.svg" width={22} alt="" />
+      <p className="text-sm">Esther & Javier | 2025</p>
+    </div>
+  </footer>
+);
 
-export default Header;
+export default Footer;

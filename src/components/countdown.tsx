@@ -30,44 +30,37 @@ const Timer = () => {
   }) => {
     if (completed) {
       return (
-        <div className="font-inter font-light tracking-wide text-6xl md:text-8xl text-center">
+        <p className="font-display text-4xl leading-tight md:text-5xl md:leading-tight">
           ¡Gracias a todos!
-        </div>
+        </p>
       );
     }
 
     const timeUnits = [
-      { value: days, label: "DD" },
-      { value: hours, label: "HH" },
-      { value: minutes, label: "MM" },
+      { value: days, label: "días" },
+      { value: hours, label: "horas" },
+      { value: minutes, label: "min" },
     ];
 
     if (showSeconds) {
-      timeUnits.push({ value: seconds, label: "SS" });
+      timeUnits.push({ value: seconds, label: "s" });
     }
 
     return (
-      <div className="flex justify-center space-x-2">
+      <div className="flex gap-6">
         {timeUnits.map((unit, index) => (
-          <div key={index} className="text-center">
-            <div className="font-inter font-light tracking-widest text-6xl md:text-8xl special3:text-9xl">
+          <div key={index}>
+            <div className="font-display text-4xl tabular-nums md:text-5xl">
               {unit.value.toString().padStart(2, "0")}
-              {index < timeUnits.length - 1 && ":"}
             </div>
-            <div className="mt-2 ml-[-20px] special:ml-[-16px] text-base md:text-3xl font-inter font-light tracking-widest">
-              {unit.label}
-            </div>
+            <div className="mt-1 text-sm">{unit.label}</div>
           </div>
         ))}
       </div>
     );
   };
 
-  return (
-    <section className="relative">
-      <Countdown date={targetDate} renderer={renderer} />
-    </section>
-  );
+  return <Countdown date={targetDate} renderer={renderer} />;
 };
 
 export default Timer;

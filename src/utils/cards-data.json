@@ -1,7 +1,6 @@
 [
   {
     "id": 1,
-    "icon": "House",
     "title": "Ribadeo",
     "description": "Municipio gastronómico con un precioso puerto",
     "image": "/images/cosas-ribadeo.jpg",
@@ -9,7 +8,6 @@
   },
   {
     "id": 2,
-    "icon": "Waves",
     "title": "Playa de Frexulfe",
     "description": "Playa declarada Monumento Natural desde el año 2002",
     "image": "/images/cosas-playa-frexulfe.jpg",
@@ -17,7 +15,6 @@
   },
   {
     "id": 3,
-    "icon": "Waves",
     "title": "Playa de Porcía",
     "description": "Playa recogida salpicada de rocas y con un pequeño islote",
     "image": "/images/cosas-playa-porcia.jpg",
@@ -25,7 +22,6 @@
   },
   {
     "id": 4,
-    "icon": "Binoculars",
     "title": "Faro de Ortiguera",
     "description": "Faro que ofrece unas vistas impresionantes a los acantilados",
     "image": "/images/cosas-faro-san-agustin.jpg",
@@ -33,7 +29,6 @@
   },
   {
     "id": 5,
-    "icon": "Footprints",
     "title": "Senda Costa Naviega",
     "description": "Preciosa ruta costera de 20km entre Navia y Puerto de Vega",
     "image": "/images/cosas-senda-costa.naviega.jpg",
@@ -41,7 +36,6 @@
   },
   {
     "id": 6,
-    "icon": "Footprints",
     "title": "Cascada de Xurbeo",
     "description": "Ruta mágica por un valle en el Parque Histórico del Navia",
     "image": "/images/cosas-cascada-de-xurbeo.jpg",

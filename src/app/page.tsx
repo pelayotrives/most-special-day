@@ -6,213 +6,85 @@ import { useState, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import toast, { Toaster } from "react-hot-toast";
-import {
-  LucideIcon,
-  MapPin,
-  BusFront,
-  House,
-  MessageSquareHeart,
-  Music,
-  Gift,
-  Binoculars,
-  Waves,
-  Footprints,
-  Users,
-  Files,
-} from "lucide-react";
+import { Copy } from "lucide-react";
 
 // COMPONENTS
-import Accordion from "../components/accordion";
-import Button from "../components/button";
 import Card from "../components/card";
 import CardsData from "../utils/cards-data.json";
 import Carousel from "../components/carousel";
-import Contact from "../components/form";
+import Contact, { RSVP_CLOSED } from "../components/form";
 import Footer from "../components/footer";
 import Header from "../components/header";
 import Hero from "../components/hero";
+import LinkButton from "../components/link-button";
 import Modal from "../components/modal";
+import Schedule from "../components/schedule";
+import Section from "../components/section";
 import Timer from "../components/countdown";
-import Title from "../components/title";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
 
 gsap.registerPlugin(ScrollTrigger);
+
+const IBAN = "ES18 0239 0806 7737 1665 6826";
+
+const copyIban = () =>
+  navigator.clipboard
+    .writeText(IBAN)
+    .then(() => toast.success("¡IBAN copiado!"))
+    .catch((err) => {
+      console.error("Error al copiar el IBAN: ", err);
+      toast.error("No se ha podido copiar el IBAN");
+    });
+
+const inlineLink =
+  "underline decoration-ochre decoration-2 underline-offset-4 hover:bg-ochre-light";
 
 export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
     AOS.init({
-      duration: 1000,
+      duration: 700,
       easing: "ease-out-cubic",
-      offset: 250,
-      delay: 150,
+      offset: 80,
       once: true,
+      disable: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
     });
   }, []);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add("(min-width: 1440px)", () => {
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
       gsap.fromTo(
         ".dandelion-image",
-        { y: -100, opacity: 1, rotation: 0 },
+        { rotation: 8 },
         {
-          y: 275,
-          opacity: 0.2,
-          rotation: -30,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: ".dandelion-image",
-            start: "top center",
-            end: "bottom top",
-            scrub: 1,
-          },
+          rotation: -14,
+          transformOrigin: "50% 100%",
+          ease: "none",
+          scrollTrigger: { trigger: ".dandelion-image", scrub: 1 },
         }
       );
       gsap.fromTo(
         ".bus-image",
-        { x: -600 },
+        { xPercent: -100 },
         {
-          x: 745,
+          xPercent: 0,
+          x: (_, bus: HTMLElement) => bus.parentElement!.offsetWidth - bus.offsetWidth,
           ease: "power2.inOut",
           scrollTrigger: {
-            trigger: ".bus-image",
-            start: "top+=100 bottom",
-            end: "bottom+=100 center",
-            scrub: 3,
-          },
-        }
-      );
-    });
-
-    mm.add("(min-width: 1024px) and (max-width: 1439px)", () => {
-      gsap.fromTo(
-        ".dandelion-image",
-        { y: -100, opacity: 1, rotation: 0 },
-        {
-          y: 275,
-          opacity: 0.2,
-          rotation: -30,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: ".dandelion-image",
-            start: "top center",
-            end: "bottom top",
-            scrub: 1,
-          },
-        }
-      );
-      gsap.fromTo(
-        ".bus-image",
-        { x: -600 },
-        {
-          x: 325,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: ".bus-image",
-            start: "top+=100 bottom",
+            trigger: ".bus-road",
+            start: "top bottom",
             end: "bottom center",
-            scrub: 3,
-          },
-        }
-      );
-    });
-
-    mm.add("(min-width: 768px) and (max-width: 1023px)", () => {
-      gsap.fromTo(
-        ".dandelion-image",
-        { y: -100, opacity: 1, rotation: 0 },
-        {
-          y: 275,
-          opacity: 0.2,
-          rotation: -30,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: ".dandelion-image",
-            start: "top center",
-            end: "bottom top",
-            scrub: 1,
-          },
-        }
-      );
-      gsap.fromTo(
-        ".bus-image",
-        { x: -600 },
-        {
-          x: 105,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: ".bus-image",
-            start: "top+=100 bottom",
-            end: "bottom center",
-            scrub: 3,
-          },
-        }
-      );
-    });
-
-    mm.add("(min-width: 425px) and (max-width: 767px)", () => {
-      gsap.fromTo(
-        ".dandelion-image",
-        { y: -100, opacity: 1, rotation: 0 },
-        {
-          y: 210,
-          opacity: 0.2,
-          rotation: -30,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: ".dandelion-image",
-            start: "top center",
-            end: "bottom top",
-            scrub: 1,
-          },
-        }
-      );
-      gsap.fromTo(
-        ".bus-image",
-        { x: -600 },
-        {
-          x: -210,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: ".bus-image",
-            start: "top+=100 bottom",
-            end: "bottom center",
-            scrub: 3,
-          },
-        }
-      );
-    });
-
-    mm.add("(min-width: 1px) and (max-width: 424px)", () => {
-      gsap.fromTo(
-        ".dandelion-image",
-        { y: -100, opacity: 1, rotation: 0 },
-        {
-          y: 210,
-          opacity: 0.2,
-          rotation: -30,
-          ease: "power1.inOut",
-          scrollTrigger: {
-            trigger: ".dandelion-image",
-            start: "top center",
-            end: "bottom top",
-            scrub: 1,
-          },
-        }
-      );
-      gsap.fromTo(
-        ".bus-image",
-        { x: -600 },
-        {
-          x: -315,
-          ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: ".bus-image",
-            start: "top+=100 bottom",
-            end: "bottom center",
-            scrub: 3,
+            scrub: 2,
+            invalidateOnRefresh: true,
           },
         }
       );
@@ -223,7 +95,7 @@ export default function Page() {
 
   useEffect(() => {
     const handleScroll = () => {
-      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight) {
+      if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1) {
         setIsModalOpen(true);
         window.removeEventListener("scroll", handleScroll);
       }
@@ -234,439 +106,290 @@ export default function Page() {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === "Escape") {
-        handleCloseModal();
-      }
-    };
-
-    if (isModalOpen) {
-      document.addEventListener("keydown", handleKeyDown);
-    } else {
-      document.removeEventListener("keydown", handleKeyDown);
-    }
-
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown);
-    };
-  }, [isModalOpen]);
-
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-  };
-
-  const iconMap: { [key: string]: LucideIcon } = {
-    Binoculars: Binoculars,
-    Waves: Waves,
-    House: House,
-    Footprints: Footprints,
-  };
-  const calculateDelay = (index: number, base = 100) => index * base;
-
   return (
-    <main className="bg-white">
-      {/* TOAST */}
-      <div>
-        <Toaster position="top-right" reverseOrder={false} />
-      </div>
-      {/* HEADER */}
+    <>
+      <Toaster position="top-right" toastOptions={{ className: "text-sm" }} />
       <Header />
-      {/* HERO */}
-      <section className="hero-section">
+      <main>
         <Hero />
-      </section>
-      {/* CONTENT */}
-      <div className="container mx-auto px-4 md:px-8">
-        {/* GSAP IMAGE */}
-        <section className="w-40 md:w-48 mx-auto mt-48">
-          <img
-            width={200}
-            className="dandelion-image mx-auto"
-            src="/images/dandelion.png"
-            alt="Dandelion"
-          />
-        </section>
         {/* COUNTDOWN */}
-        <section className="flex flex-col gap-8 text-center pb-20 md:pb-36">
-          <h2
-            data-aos="fade-up"
-            data-aos-delay={calculateDelay(1)}
-            className="text-gold text-center font-medium font-cormorant text-5xl md:text-7xl"
-          >
-            Tempus Fugit
-          </h2>
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(2)}>
-            <Timer />
-          </div>
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(2)}>
-            <h2
-              data-aos="fade-up"
-              data-aos-delay={calculateDelay(3)}
-              className="text-black text-center font-semibold font-cormorant text-3xl md:text-5xl"
-            >
-              Querida familia y amigos
-            </h2>
-            <h2
-              data-aos="fade-up"
-              data-aos-delay={calculateDelay(4)}
-              className="text-black text-center font-medium font-cormorant text-2xl md:text-4xl"
-            >
-              ¡Bienvenidos a nuestra boda!
-            </h2>
+        <section className="overflow-hidden bg-ochre">
+          <div className="shell flex items-end justify-between gap-8 pt-16 lg:pt-20">
+            <div className="space-y-6 pb-16 lg:pb-24">
+              <h2 className="font-display text-xl italic">Tempus Fugit</h2>
+              <Timer />
+              <p className="max-w-sm leading-relaxed">
+                Querida familia y amigos: ¡bienvenidos a nuestra boda!
+              </p>
+            </div>
+            <img
+              width={302}
+              height={586}
+              className="dandelion-image -mb-4 h-auto w-24 shrink-0 sm:w-36 lg:mr-16 lg:w-44"
+              src="/images/dandelion.png"
+              alt=""
+            />
           </div>
         </section>
-        {/* SECTION 1 */}
-        <section id="localizacion" className="flex flex-col pb-20 md:pb-36">
-          {/* TITLE */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(1)} className="pb-8">
-            <Title icon={MapPin} text="Cuándo y dónde" />
-            <hr />
-          </div>
-          {/* TEXT + MAP */}
-          <div className="flex flex-col-reverse gap-8 lg:flex-row lg:gap-12">
-            {/* TEXT */}
-            <div className="w-full lg:w-1/2">
-              {/* TEXT */}
-              <div data-aos="fade-up" data-aos-delay={calculateDelay(2)} className="pb-8">
-                <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-                  La ceremonia se celebrará el <strong>12 de julio de 2025</strong> a las 13:00h en
-                  la <strong>Parroquia de Nuestra Señora de La Braña</strong>, (
-                  <strong>El Franco, Asturias</strong>). Después lo celebraremos en{" "}
-                  <strong>Ferpel Gastronómico</strong>, (<strong>Ortiguera, Asturias</strong>).
-                </p>
-                <br />
-                <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-                  La <strong>Virgen de La Braña</strong> tiene mucho significado para nosotros. Los
-                  abuelos de Esther le han transmitido una devoción que le ha acompañado desde
-                  siempre. Desde que se juntaron nuestros caminos y compartimos nuestras ilusiones y
-                  proyectos, la Virgen de La Braña ha estado presente.
-                </p>
-                <br />
-                <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-                  Ahora, con motivo de nuestra boda, no hemos podido escoger otro sitio más
-                  especial. Estamos seguros de que este rinconcito de Asturias también os cautivará
-                  y por eso queremos compartirlo con todos vosotros.
-                </p>
-              </div>
-              {/* BUTTONS */}
-              <div className="flex flex-col gap-6 sm:flex-row pb-12">
-                <div data-aos="fade-up" data-aos-delay={calculateDelay(3)}>
-                  <Button text="Ver iglesia" link="https://maps.app.goo.gl/Spe4vqqGHisnVEEAA" />
-                </div>
-                <div data-aos="fade-up" data-aos-delay={calculateDelay(4)}>
-                  <Button text="Ver finca" link="https://maps.app.goo.gl/bXBaY4NNC6rTWXvFA" />
-                </div>
-              </div>
-            </div>
-            {/* MAP */}
-            <div
-              data-aos="fade-up"
-              data-aos-delay={calculateDelay(5)}
-              className="w-full lg:w-1/2 relative rounded-lg"
-            >
-              <iframe
-                src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2895.2794262438165!2d-6.861466487302301!3d43.47563867099053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd3165e880fc28cb%3A0xd675a5006de9c171!2sParroquia%20de%20Nuestra%20Se%C3%B1ora%20de%20La%20Bra%C3%B1a!5e0!3m2!1ses!2ses!4v1733343729611!5m2!1ses!2ses"
-                className="h-[355px] lg:h-[575px] xl:h-[470px] w-full border-none rounded-lg"
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              ></iframe>
-            </div>
-          </div>
-          {/* EXTRA TEXT */}
-          <div
-            data-aos="fade-up"
-            data-aos-delay={calculateDelay(6)}
-            className="bg-[#f7f4ef] p-10 rounded-lg"
-          >
-            <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed pb-6">
-              El viernes antes de la boda organizaremos una espicha para tomar algo todos juntos a
-              las <strong>20:30</strong> en <strong>La Villa (Navia)</strong>.
+
+        <Section id="localizacion" title="Cuándo y dónde">
+          <div className="max-w-prose space-y-4">
+            <p>
+              La ceremonia se celebrará el <strong>12 de julio de 2025</strong> a las 13:00h en la{" "}
+              <strong>Parroquia de Nuestra Señora de La Braña</strong> (El Franco, Asturias).
+              Después lo celebraremos en <strong>Ferpel Gastronómico</strong> (Ortiguera, Asturias).
             </p>
-            <Button text="Ver espicha" link="https://maps.app.goo.gl/vubP45tdF6Ct8tM7A" />
-          </div>
-        </section>
-        {/* SECTION 2 */}
-        <section id="transporte" className="flex flex-col pb-20 md:pb-36 overflow-x-hidden">
-          {/* TITLE */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(1)} className="pb-8">
-            <Title icon={BusFront} text="Transporte" />
-            <hr />
-          </div>
-          {/* TEXT */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(2)} className="pb-8">
-            <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-              Para vuestra comodidad, vamos a organizar un par de autobuses y así os despreocupáis
-              de conducir. El itinerario será el siguiente:
+            <p>
+              La Virgen de La Braña tiene mucho significado para nosotros. Los abuelos de Esther le
+              han transmitido una devoción que le ha acompañado desde siempre. Desde que se juntaron
+              nuestros caminos y compartimos nuestras ilusiones y proyectos, la Virgen de La Braña
+              ha estado presente.
             </p>
-            <ul className="list-disc mt-6 pl-10">
-              <li className="font-inter font-normal text-lg sm:text-xl">
-                <strong>Mañana:</strong> Salida a las 12:00 desde{" "}
-                <a
-                  className="text-gold underline"
-                  target="_blank"
-                  href="https://maps.app.goo.gl/b9pheLVkQ4n1vYdZ8"
-                >
-                  Estación de Autobuses de Navia
-                </a>
-                , haciendo parada en{" "}
-                <a
-                  target="_blank"
-                  href="https://maps.app.goo.gl/BC8Qnr1p1sgPTGnV7"
-                  className="text-gold underline"
-                >
-                  La Caridad
-                </a>{" "}
-                a las 12:20h, hasta la <strong>Parroquia de Nuestra Señora de La Braña</strong>.
-              </li>
-              <li className="font-inter font-normal text-lg sm:text-xl">
-                Traslado desde la iglesia hasta la finca.
-              </li>
-              <li className="font-inter font-normal text-lg sm:text-xl">
-                <strong>Noche:</strong> Retorno a la 01:00h desde{" "}
-                <strong>Ferpel Gastronómico</strong>, con parada en la{" "}
-                <a
-                  className="text-gold underline"
-                  target="_blank"
-                  href="https://maps.app.goo.gl/b9pheLVkQ4n1vYdZ8"
-                >
-                  Estación de autobuses de Navia
-                </a>
-                , y finalizando en{" "}
-                <a
-                  className="text-gold underline"
-                  href="https://maps.app.goo.gl/BC8Qnr1p1sgPTGnV7"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  La Caridad
-                </a>
-                .
-              </li>
-            </ul>
-            <br />
-            <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-              Por favor, confirmad si utilizaréis este servicio para coordinar los horarios en el{" "}
-              <a href="#asistencia" className="text-gold underline">
+            <p>
+              Ahora, con motivo de nuestra boda, no hemos podido escoger otro sitio más especial.
+              Estamos seguros de que este rinconcito de Asturias también os cautivará y por eso
+              queremos compartirlo con todos vosotros.
+            </p>
+          </div>
+          <Schedule
+            items={[
+              {
+                time: "Viernes, 20:30",
+                title: "Espicha en La Villa (Navia)",
+                detail: "La noche antes de la boda, para tomar algo todos juntos",
+                action: (
+                  <LinkButton
+                    text="Ver espicha"
+                    link="https://maps.app.goo.gl/vubP45tdF6Ct8tM7A"
+                    variant="outline"
+                    className="justify-self-start"
+                  />
+                ),
+              },
+              {
+                time: "Sábado, 13:00",
+                title: "Ceremonia en Nuestra Señora de La Braña",
+                detail: "El Franco, Asturias",
+                action: (
+                  <LinkButton
+                    text="Ver iglesia"
+                    link="https://maps.app.goo.gl/Spe4vqqGHisnVEEAA"
+                    variant="outline"
+                    className="justify-self-start"
+                  />
+                ),
+              },
+              {
+                time: "Después",
+                title: "Celebración en Ferpel Gastronómico",
+                detail: "Ortiguera, Asturias",
+                action: (
+                  <LinkButton
+                    text="Ver finca"
+                    link="https://maps.app.goo.gl/bXBaY4NNC6rTWXvFA"
+                    variant="outline"
+                    className="justify-self-start"
+                  />
+                ),
+              },
+            ]}
+          />
+          <iframe
+            title="Mapa de la Parroquia de Nuestra Señora de La Braña"
+            src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2895.2794262438165!2d-6.861466487302301!3d43.47563867099053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd3165e880fc28cb%3A0xd675a5006de9c171!2sParroquia%20de%20Nuestra%20Se%C3%B1ora%20de%20La%20Bra%C3%B1a!5e0!3m2!1ses!2ses!4v1733343729611!5m2!1ses!2ses"
+            className="h-80 w-full rounded-lg border-none grayscale lg:h-96"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          ></iframe>
+        </Section>
+
+        <Section id="transporte" title="Transporte" className="bg-muted">
+          <p className="max-w-prose">
+            Para vuestra comodidad, vamos a organizar un par de autobuses y así os despreocupáis de
+            conducir. El itinerario será el siguiente:
+          </p>
+          <Schedule
+            items={[
+              {
+                time: "12:00",
+                title: "Salida desde Navia",
+                detail: (
+                  <a
+                    className={inlineLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    href="https://maps.app.goo.gl/b9pheLVkQ4n1vYdZ8"
+                  >
+                    Estación de Autobuses de Navia
+                  </a>
+                ),
+              },
+              {
+                time: "12:20",
+                title: "Parada en La Caridad",
+                detail: (
+                  <>
+                    <a
+                      className={inlineLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      href="https://maps.app.goo.gl/BC8Qnr1p1sgPTGnV7"
+                    >
+                      La Caridad
+                    </a>
+                    , y desde allí hasta la Parroquia de Nuestra Señora de La Braña
+                  </>
+                ),
+              },
+              { time: "Tras la ceremonia", title: "Traslado desde la iglesia hasta la finca" },
+              {
+                time: "01:00",
+                title: "Retorno desde Ferpel Gastronómico",
+                detail: "Con parada en la Estación de Autobuses de Navia y final en La Caridad",
+              },
+            ]}
+          />
+          {!RSVP_CLOSED && (
+            <p>
+              Por favor, confirmad si utilizaréis este servicio en el{" "}
+              <a href="#asistencia" className={inlineLink}>
                 formulario de la última sección
               </a>
               .
             </p>
-          </div>
-          {/* BUS IMAGE */}
-          <section className="w-[600px]" data-aos-delay={calculateDelay(3)}>
-            <img width={1200} className="bus-image" src="/images/bus.png" alt="Bus" />
-          </section>
-        </section>
-        {/* SECTION 3 */}
-        <section id="alojamiento" className="flex flex-col pb-20 md:pb-36">
-          {/* TITLE */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(1)} className="pb-8">
-            <Title icon={House} text="Alojamiento" />
-            <hr />
-          </div>
-          {/* TEXT */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(2)} className="pb-8">
-            <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-              Sabemos que muchos venís de muy lejos, por lo que hemos seleccionado algunos
-              alojamientos cercanos que podrían interesaros. Estas son algunas opciones, pero no las
-              únicas (para apartamentos o casas rurales grandes, recomendamos buscar en{" "}
-              <strong>Booking, Airbnb </strong> y <strong>Google Maps</strong>). Recordad reservar
-              con antelación para no quedaros sin habitación.
-            </p>
-          </div>
-          {/* CAROUSEL */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(3)} className="pb-8">
-            <Carousel />
-          </div>
-          {/* BUTTON */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(4)}>
-            <Button
-              text="Ver más hoteles"
-              link="https://www.booking.com/searchresults.es.html?ss=Ortiguera%2C+Asturias%2C+Spain&ssne=El+Franco&ssne_untouched=El+Franco&label=gog235jc-1DCAMoRkIJZWwtZnJhbmNvSApYA2hGiAEBmAEKuAEHyAEM2AED6AEB-AECiAIBqAIDuAKGrfm5BsACAdICJGViYWEyMGNjLWY2NTYtNDAwZS1iNjJlLWQ0ZWU5YjA2Y2QyZdgCBOACAQ&aid=356980&lang=es&sb=1&src_elem=sb&src=searchresults&dest_id=-394784&dest_type=city&ac_position=0&ac_click_type=b&ac_langcode=en&ac_suggestion_list_length=1&search_selected=true&search_pageview_id=27a3980b64160131&ac_meta=GhAyN2EzOTgwYjY0MTYwMTMxIAAoATICZW46CW9ydGlndWVyYUAASgBQAA%3D%3D&checkin=2025-07-11&checkout=2025-07-13&group_adults=2&no_rooms=1&group_children=0"
+          )}
+          <div className="bus-road overflow-hidden border-b-2 border-foreground">
+            <img
+              width={1086}
+              height={328}
+              className="bus-image h-auto w-60 sm:w-80"
+              src="/images/bus.png"
+              alt=""
             />
           </div>
-        </section>
-        {/* SECTION 4 */}
-        <section id="musica" className="flex flex-col pb-20 md:pb-36">
-          {/* TITLE */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(1)} className="pb-8">
-            <Title icon={Music} text="Canciones imprescindibles" />
-            <hr />
-          </div>
-          <div
-            data-aos="fade-up"
-            data-aos-delay={calculateDelay(2)}
-            className="flex flex-col-reverse gap-8 md:flex-row-reverse md:gap-12"
-          >
-            {/* TEXT */}
-            <div className="w-full md:-1/2">
-              {/* TEXT */}
-              <div className="special:pb-8">
-                <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed hidden special:block">
-                  Nos encantaría que formarais parte de la banda sonora del día más especial de
-                  nuestras vidas. Hemos creado una playlist y nos gustaría que añadierais vuestras
-                  canciones favoritas para echar unos buenos bailes. ¡Se admite de todo, pero solo
-                  valen temazos!
-                </p>
-              </div>
-              {/* BUTTON */}
-              <Button
-                text="¡Añade un temazo!"
-                link="https://open.spotify.com/playlist/3h5PyVNSerLzbi3z6YUeMW?si=h0sUCX4ZRO-Gk1yxvryCsA&pt=3cf1dcefac3cd723f4614fe027c2e362&pi=4fazhxdTR5WR4"
+        </Section>
+
+        <Section id="alojamiento" title="Alojamiento">
+          <p className="max-w-prose">
+            Sabemos que muchos venís de muy lejos, por lo que hemos seleccionado algunos
+            alojamientos cercanos que podrían interesaros. Estas son algunas opciones, pero no las
+            únicas (para apartamentos o casas rurales grandes, recomendamos buscar en{" "}
+            <strong>Booking, Airbnb</strong> y <strong>Google Maps</strong>). Recordad reservar con
+            antelación para no quedaros sin habitación.
+          </p>
+          <Carousel />
+          <LinkButton
+            text="Ver más hoteles"
+            link="https://www.booking.com/searchresults.es.html?ss=Ortiguera%2C+Asturias%2C+Spain&ssne=El+Franco&ssne_untouched=El+Franco&label=gog235jc-1DCAMoRkIJZWwtZnJhbmNvSApYA2hGiAEBmAEKuAEHyAEM2AED6AEB-AECiAIBqAIDuAKGrfm5BsACAdICJGViYWEyMGNjLWY2NTYtNDAwZS1iNjJlLWQ0ZWU5YjA2Y2QyZdgCBOACAQ&aid=356980&lang=es&sb=1&src_elem=sb&src=searchresults&dest_id=-394784&dest_type=city&ac_position=0&ac_click_type=b&ac_langcode=en&ac_suggestion_list_length=1&search_selected=true&search_pageview_id=27a3980b64160131&ac_meta=GhAyN2EzOTgwYjY0MTYwMTMxIAAoATICZW46CW9ydGlndWVyYUAASgBQAA%3D%3D&checkin=2025-07-11&checkout=2025-07-13&group_adults=2&no_rooms=1&group_children=0"
+          />
+        </Section>
+
+        <Section
+          id="musica"
+          title="Canciones imprescindibles"
+          className="bg-foreground text-background"
+          titleClassName="text-ochre"
+        >
+          <p className="max-w-prose">
+            Nos encantaría que formarais parte de la banda sonora del día más especial de nuestras
+            vidas. Hemos creado una playlist y nos gustaría que añadierais vuestras canciones
+            favoritas para echar unos buenos bailes. ¡Se admite de todo, pero solo valen temazos!
+          </p>
+          <iframe
+            title="Playlist de la boda en Spotify"
+            src="https://open.spotify.com/embed/playlist/3h5PyVNSerLzbi3z6YUeMW?utm_source=generator&theme=0"
+            className="h-[352px] w-full rounded-xl"
+            allowFullScreen
+            allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+            loading="lazy"
+          ></iframe>
+          <LinkButton
+            text="¡Añade un temazo!"
+            link="https://open.spotify.com/playlist/3h5PyVNSerLzbi3z6YUeMW?si=h0sUCX4ZRO-Gk1yxvryCsA&pt=3cf1dcefac3cd723f4614fe027c2e362&pi=4fazhxdTR5WR4"
+            className="bg-ochre text-foreground hover:bg-ochre-light"
+          />
+        </Section>
+
+        <Section id="regalo" title="Oda a la generosidad">
+          <p className="font-display text-xl italic leading-relaxed">
+            No buscamos fortuna, solo tu compañía, <br />
+            pero si un detalle quieres tener... ¡Qué alegría! <br />
+            Tenemos una cuenta: ¡La hemos abierto conjunta! <br />
+            Si quieres participar, mira abajo y apunta.
+          </p>
+          <Accordion type="single" collapsible className="border-t">
+            <AccordionItem value="cuenta">
+              <AccordionTrigger>Cuenta bancaria</AccordionTrigger>
+              <AccordionContent>
+                <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[6rem_1fr] sm:gap-y-3">
+                  <dt className="text-muted-foreground">Titular</dt>
+                  <dd>Javier de la Vega | Esther Aragay</dd>
+                  <dt className="text-muted-foreground">IBAN</dt>
+                  <dd className="tabular-nums">{IBAN}</dd>
+                  <dt className="text-muted-foreground">Banco</dt>
+                  <dd>EVO Banco</dd>
+                </dl>
+                <Button variant="outline" size="sm" className="mt-5" onClick={copyIban}>
+                  <Copy aria-hidden />
+                  Copiar IBAN
+                </Button>
+              </AccordionContent>
+            </AccordionItem>
+          </Accordion>
+        </Section>
+
+        <Section id="sitios-de-interes" title="Sitios de interés" className="border-t">
+          <p className="max-w-prose">
+            Estamos seguros de que a todos os encanta Asturias, pero es probable que no conozcáis
+            esta zona más occidental. Por eso nos hace ilusión compartir con vosotros algunos de los
+            lugares más destacados de la zona y que disfrutéis visitándolos tanto como nosotros.
+          </p>
+          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
+            {CardsData.map((card) => (
+              <Card
+                key={card.id}
+                title={card.title}
+                description={card.description}
+                image={card.image}
+                link={card.link}
               />
-            </div>
-            {/* PLAYLIST */}
-            <div className="w-full">
-              <iframe
-                style={{ borderRadius: "12px" }}
-                src="https://open.spotify.com/embed/playlist/3h5PyVNSerLzbi3z6YUeMW?utm_source=generator&theme=0"
-                className="h-[415px] md:h-[355px] lg:h-[355px] w-full"
-                allowFullScreen
-                allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-                loading="lazy"
-              ></iframe>
-            </div>
+            ))}
           </div>
-        </section>
-        {/* SECTION 5 */}
-        <section id="regalo" className="flex flex-col pb-20 md:pb-36">
-          {/* TITLE */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(1)} className="pb-8">
-            <Title icon={Gift} text="Oda a la generosidad" />
-            <hr />
-          </div>
-          {/* TEXT */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(2)} className="pb-8">
-            <em className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-              No buscamos fortuna, solo tu compañía, <br className="special:hidden" />
-              pero si un detalle quieres tener... ¡Qué alegría! <br className="special:hidden" />
-              Tenemos una cuenta: ¡La hemos abierto conjunta! <br className="special:hidden" />
-              Si quieres participar, mira abajo y apunta.
-            </em>
-          </div>
-          {/* ACCORDION */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(3)}>
-            <Accordion question="Cuenta bancaria">
-              <hr className="pb-3" />
-              <p className="pt-2 text-lg sm:text-xl font-inter font-normal">
-                <strong>Titular:</strong> Javier de la Vega | Esther Aragay
-              </p>
-              <div className="flex flex-row gap-4 pt-2 items-end md:items-center">
-                <p className="text-lg sm:text-xl font-inter font-normal">
-                  <strong>IBAN:</strong> <span id="iban-text">ES18 0239 0806 7737 1665 6826</span>
-                </p>
-                <Files
-                  size="24px"
-                  className="min-w-[20px] mb-[8px]"
-                  onClick={() => {
-                    const ibanElement = document.getElementById("iban-text");
-                    const ibanText = ibanElement?.textContent ?? "";
-                    navigator.clipboard
-                      .writeText(ibanText)
-                      .then(() => {
-                        toast.success("¡IBAN copiado!");
-                      })
-                      .catch((err) => {
-                        console.error("Error al copiar el IBAN: ", err);
-                      });
-                  }}
-                />
-              </div>
-              <p className="pt-2 text-lg sm:text-xl font-inter font-normal">
-                <strong>Banco:</strong> EVO Banco
-              </p>
-            </Accordion>
-          </div>
-        </section>
-        {/* SECTION 6 */}
-        <section id="sitios-de-interes" className="flex flex-col pb-20 md:pb-36">
-          {/* TITLE */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(1)} className="pb-8">
-            <Title icon={MessageSquareHeart} text="Sitios de interés" />
-            <hr />
-          </div>
-          {/* TEXT */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(2)} className="pb-8">
-            <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
-              Estamos seguros de que a todos os encanta Asturias, pero es probable que no conozcáis
-              esta zona más occidental. Por eso nos hace ilusión compartir con vosotros algunos de
-              los lugares más destacados de la zona y que disfrutéis visitándolos tanto como
-              nosotros.
-            </p>
-          </div>
-          {/* GRID */}
-          <div
-            data-aos="fade-up"
-            data-aos-delay={calculateDelay(3)}
-            className="grid gap-8 pb-8 grid-cols-1 md:grid-cols-2 lg:grid-cols-3"
-          >
-            {CardsData.map((card) => {
-              const IconComponent = iconMap[card.icon];
-              if (!IconComponent) {
-                console.warn(`Icono no encontrado para: ${card.icon}`);
-                return null;
-              }
-              return (
-                <Card
-                  key={card.id}
-                  icon={IconComponent}
-                  title={card.title}
-                  description={card.description}
-                  image={card.image}
-                  link={card.link}
-                />
-              );
-            })}
-          </div>
-          {/* BUTTON */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(4)}>
-            <Button
-              text="Ver más sitios"
-              link="https://www.turismoasturias.es/descubre/costa/villas-marineras/marinera-ortiguera"
-            />
-          </div>
-        </section>
-        {/* SECTION 7 */}
-        <section id="asistencia" className="flex flex-col pb-20 md:pb-36">
-          {/* TITLE */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(1)} className="pb-8">
-            <Title icon={Users} text="Asistencia" />
-            <hr />
-          </div>
-          {/* TEXT */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(2)} className="pb-8">
-            <p className="font-inter font-normal text-lg sm:text-xl leading-relaxed">
+          <LinkButton
+            text="Ver más sitios"
+            link="https://www.turismoasturias.es/descubre/costa/villas-marineras/marinera-ortiguera"
+          />
+        </Section>
+
+        <Section id="asistencia" title="Asistencia" className="bg-muted">
+          {!RSVP_CLOSED && (
+            <p className="max-w-prose">
               Para organizar todo de la mejor manera posible, os pedimos que rellenéis el formulario
               de confirmación de asistencia con todos los datos necesarios. Esto nos va a ayudar a
               asegurar que cada detalle esté a vuestro gusto.
             </p>
-          </div>
-          {/* BUTTON */}
-          <div data-aos="fade-up" data-aos-delay={calculateDelay(3)}>
-            <Contact />
-          </div>
-        </section>
-        {/* MODAL */}
-        <Modal
-          isOpen={isModalOpen}
-          onClose={handleCloseModal}
-          title="¿Te unes al reto runner?"
-          description="Por supuesto, no podía faltar un poco de running antes del enlace. Acompáñanos en este reto y ¡corre por La Braña!"
-          image="/images/reto-runner.jpg"
-          closure="Iremos compartiendo entrenamientos y más detalles sobre la carrera más adelante."
-          items={[
-            "Viernes 11 de Julio a las 17:00 horas",
-            "12 km y 370 m de desnivel",
-            "Salida desde La Caridad y meta en la Iglesia de Nuestra Señora de La Braña",
-          ]}
-          buttonLink="mailto:javivb95@hotmail.com?subject=Quiero%20inscribirme%20al%20reto%20runner"
-          buttonText="Inscríbete"
-        />
-        {/* FOOTER */}
-        <Footer />
-      </div>
-    </main>
+          )}
+          <Contact />
+        </Section>
+      </main>
+      {/* MODAL */}
+      <Modal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title="¿Te unes al reto runner?"
+        description="Por supuesto, no podía faltar un poco de running antes del enlace. Acompáñanos en este reto y ¡corre por La Braña!"
+        image="/images/reto-runner.jpg"
+        closure="Iremos compartiendo entrenamientos y más detalles sobre la carrera más adelante."
+        items={[
+          "Viernes 11 de Julio a las 17:00 horas",
+          "12 km y 370 m de desnivel",
+          "Salida desde La Caridad y meta en la Iglesia de Nuestra Señora de La Braña",
+        ]}
+        buttonLink="mailto:javivb95@hotmail.com?subject=Quiero%20inscribirme%20al%20reto%20runner"
+        buttonText="Inscríbete"
+      />
+      <Footer />
+    </>
   );
 }

@@ -1,84 +1,43 @@
-// LIBRARIES
-import Carousel from "react-multi-carousel";
-import "react-multi-carousel/lib/styles.css";
-
-// COMPONENTS
-import CarouselSlide from "./carousel-slide";
+import LinkButton from "./link-button";
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel";
 import SlidesData from "../utils/slides-data.json";
 
-const responsive = {
-  superLargeDesktop: {
-    breakpoint: { max: 4000, min: 3001 },
-    items: 4,
-    showDots: false,
-  },
-  desktop: {
-    breakpoint: { max: 3000, min: 1025 },
-    items: 3,
-    showDots: false,
-  },
-  tablet: {
-    breakpoint: { max: 1024, min: 768 },
-    items: 2,
-    showDots: false,
-  },
-  mobile: {
-    breakpoint: { max: 767, min: 0 },
-    items: 1,
-    showDots: true,
-    renderDotsOutside: true,
-  },
-};
-
-const CardCarousel = () => (
-  <Carousel
-    additionalTransfrom={0}
-    arrows={false}
-    autoPlay
-    autoPlaySpeed={4500}
-    centerMode={false}
-    className=""
-    draggable
-    focusOnSelect={false}
-    infinite
-    itemClass=""
-    keyBoardControl
-    minimumTouchDrag={80}
-    pauseOnHover
-    renderArrowsWhenDisabled={false}
-    renderButtonGroupOutside={false}
-    renderDotsOutside={false}
-    responsive={responsive}
-    rewind={false}
-    rewindWithAnimation={false}
-    rtl={false}
-    shouldResetAutoplay
-    sliderClass=""
-    slidesToSlide={1}
-    swipeable
-  >
-    {SlidesData.map(
-      (slide: {
-        id: number;
-        image: string;
-        title: string;
-        subtitle: string;
-        description: string;
-        buttonText: string;
-        buttonLink: string;
-      }) => (
-        <CarouselSlide
-          key={slide.id}
-          image={slide.image}
-          title={slide.title}
-          subtitle={slide.subtitle}
-          description={slide.description}
-          buttonText={slide.buttonText}
-          buttonLink={slide.buttonLink}
-        />
-      )
-    )}
+const HotelCarousel = () => (
+  <Carousel opts={{ align: "start", loop: true }} aria-label="Hoteles recomendados">
+    <CarouselContent className="-ml-6">
+      {SlidesData.map((slide) => (
+        <CarouselItem key={slide.id} className="flex flex-col pl-6 sm:basis-1/2">
+          <img
+            className="aspect-[3/2] w-full rounded-lg object-cover"
+            src={slide.image}
+            alt=""
+            loading="lazy"
+          />
+          <h3 className="mt-4 font-display text-xl">{slide.title}</h3>
+          <p className="text-sm text-ochre-dark">{slide.subtitle}</p>
+          <p className="mb-5 mt-2 line-clamp-3 text-sm text-muted-foreground">
+            {slide.description}
+          </p>
+          <LinkButton
+            text={slide.buttonText}
+            link={slide.buttonLink}
+            variant="outline"
+            className="mt-auto self-start"
+          />
+        </CarouselItem>
+      ))}
+    </CarouselContent>
+    <div className="mt-8 flex gap-2">
+      <CarouselPrevious className="static size-10 translate-y-0" />
+      <CarouselNext className="static size-10 translate-y-0" />
+    </div>
   </Carousel>
 );
 
-export default CardCarousel;
+export default HotelCarousel;

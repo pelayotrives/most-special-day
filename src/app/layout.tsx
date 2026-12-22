@@ -1,6 +1,14 @@
 import type { Metadata } from "next";
+import { Hanken_Grotesk, Ibarra_Real_Nova } from "next/font/google";
 import "aos/dist/aos.css";
 import "./globals.css";
+
+const sans = Hanken_Grotesk({ subsets: ["latin"], variable: "--font-sans" });
+const display = Ibarra_Real_Nova({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-display",
+});
 
 export const metadata: Metadata = {
   title: "Esther & Javier - ¡Nos casamos!",
@@ -20,7 +28,11 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" data-scroll-behavior="smooth">
+    <html
+      lang="es"
+      data-scroll-behavior="smooth"
+      className={`${sans.variable} ${display.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

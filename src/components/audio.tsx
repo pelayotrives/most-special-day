@@ -1,7 +1,8 @@
 // LIBRARIES
 import { useState, useRef } from "react";
 import toast from "react-hot-toast";
-import { Volume2 } from "lucide-react";
+import { Pause, Volume2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 
 const AudioButton = () => {
   const [isPlaying, setIsPlaying] = useState(false);
@@ -21,12 +22,15 @@ const AudioButton = () => {
   };
 
   return (
-    <button
+    <Button
       onClick={togglePlay}
-      className="group flex items-center justify-center size-10 bg-transparent border-2 border-white rounded-full transition-all duration-250 ease-in-out hover:size-12"
+      variant="outline"
+      size="icon"
+      className="size-11 rounded-full border-foreground"
+      aria-label={isPlaying ? "Pausar música" : "Reproducir música"}
     >
-      <Volume2 className="size-5 text-white transition-all duration-250 ease-in-out group-hover:size-6" />
-    </button>
+      {isPlaying ? <Pause /> : <Volume2 />}
+    </Button>
   );
 };
 
