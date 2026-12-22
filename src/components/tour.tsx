@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pause, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { MOTION_OK } from "@/lib/scroll";
 
 // Fraction of the viewport height covered per second
 const SPEED = 0.22;
@@ -25,8 +26,9 @@ const nextSectionEnd = () => {
 };
 
 const Tour = ({ onEnd }: { onEnd: () => void }) => {
-  const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
+  const [state, setState] = useState<"idle" | "playing" | "paused" | "leaving">("idle");
   const playing = state === "playing";
+  const dock = useRef<HTMLDivElement>(null);
   // Carousel being shown; kept in a ref so that pausing does not lose the remaining slides
   const carousel = useRef<{ next: HTMLButtonElement; slides: number; at: number } | null>(null);
 
@@ -70,7 +72,7 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
       }
 
       if (y >= document.documentElement.scrollHeight - window.innerHeight) {
-        setState("idle");
+        setState("leaving");
         onEnd();
       } else frame = requestAnimationFrame(step);
     });
@@ -88,6 +90,26 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
     };
   }, [playing, onEnd]);
 
+  // The dock shrinks into a drop while it blurs away
+  useEffect(() => {
+    if (state !== "leaving") return;
+    const { offsetWidth, offsetHeight } = dock.current!;
+    const morph = window.matchMedia(MOTION_OK).matches
+      ? [
+          { width: `${offsetWidth}px`, filter: "blur(0)", opacity: 1, scale: 1 },
+          { width: `${offsetHeight}px`, filter: "blur(5px)", opacity: 0.9, scale: 1, offset: 0.6 },
+          { width: `${offsetHeight}px`, filter: "blur(16px)", opacity: 0, scale: 1.5 },
+        ]
+      : [{ opacity: 1 }, { opacity: 0 }];
+    const animation = dock.current!.animate(morph, {
+      duration: 700,
+      easing: "cubic-bezier(0.5, 0, 0.2, 1)",
+      fill: "forwards",
+    });
+    animation.onfinish = () => setState("idle");
+    return () => animation.cancel();
+  }, [state]);
+
   return (
     <>
       <Button
@@ -102,22 +124,24 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
       {state !== "idle" &&
         createPortal(
           <div
+            ref={dock}
             data-tour
+            inert={state === "leaving"}
             role="group"
             aria-label="Guía automática"
-            className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 rounded-full border border-background/40 bg-primary p-1 shadow-lg"
+            className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 justify-center overflow-hidden rounded-full border border-background/40 bg-primary p-1 shadow-lg"
           >
             <Button
               autoFocus
               className="rounded-full pl-4 pr-2.5 ring-offset-primary hover:bg-background/15"
               onClick={() => setState(playing ? "paused" : "playing")}
             >
-              {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
-              {playing ? "Pausar" : "Proseguir"}
+              {state === "paused" ? <Play aria-hidden /> : <Pause aria-hidden />}
+              {state === "paused" ? "Proseguir" : "Pausar"}
             </Button>
             <Button
               className="rounded-full pl-2.5 pr-4 ring-offset-primary hover:bg-background/15"
-              onClick={() => setState("idle")}
+              onClick={() => setState("leaving")}
             >
               <Square aria-hidden />
               Parar
