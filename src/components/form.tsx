@@ -11,6 +11,8 @@ import { Textarea } from "@/components/ui/textarea";
 // Con `false` desaparece el aviso y el formulario vuelve a admitir envíos
 export const RSVP_CLOSED: boolean = true;
 
+const closedField = "disabled:border-border disabled:bg-accent disabled:opacity-100";
+
 interface FormData {
   name: string;
   surname?: string;
@@ -40,7 +42,7 @@ const Field = ({ label, error, ...props }: FieldProps) => (
       id={props.name}
       aria-invalid={!!error}
       aria-describedby={error && `${props.name}-error`}
-      className="aria-[invalid=true]:border-destructive"
+      className={`aria-[invalid=true]:border-destructive ${closedField}`}
       {...props}
     />
     {error && (
@@ -52,7 +54,7 @@ const Field = ({ label, error, ...props }: FieldProps) => (
 );
 
 const CheckField = ({ label, ...props }: React.ComponentProps<"input"> & { label: string }) => (
-  <Label className="flex cursor-pointer items-center gap-3 py-3 leading-normal">
+  <Label className="flex cursor-pointer items-center gap-3 py-3 leading-normal has-[:disabled]:cursor-not-allowed has-[:disabled]:text-muted-foreground">
     <input
       type="checkbox"
       className="size-4 shrink-0 accent-ochre-dark focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
@@ -88,6 +90,7 @@ export default function Contact() {
   };
 
   const onSubmit: SubmitHandler<FormData> = async (data) => {
+    if (RSVP_CLOSED) return;
     try {
       await emailjs.send(
         process.env.NEXT_PUBLIC_SERVICE_ID!,
@@ -104,7 +107,7 @@ export default function Contact() {
   };
 
   return (
-    <>
+    <div className="space-y-6">
       {RSVP_CLOSED && (
         <Alert role="note" className="border-ochre bg-ochre-light">
           <CalendarX2 className="size-5" aria-hidden />
@@ -120,7 +123,7 @@ export default function Contact() {
       <form onSubmit={handleSubmit(onSubmit)} noValidate>
         <fieldset disabled={RSVP_CLOSED || isSubmitting} className="space-y-8">
           <legend className="sr-only">Confirmación de asistencia</legend>
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="!mt-0 grid gap-6 sm:grid-cols-2">
             <Field
               label="Nombre"
               autoComplete="given-name"
@@ -171,6 +174,7 @@ export default function Contact() {
             <Textarea
               id="allergies"
               rows={3}
+              className={closedField}
               maxLength={200}
               aria-describedby="allergies-hint"
               {...register("allergies")}
@@ -179,12 +183,17 @@ export default function Contact() {
               Máximo 200 caracteres
             </p>
           </div>
-          <Button type="submit" size="lg" className="w-full sm:w-auto">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={RSVP_CLOSED || isSubmitting}
+            className="w-full sm:w-auto"
+          >
             {RSVP_CLOSED ? "Confirmación cerrada" : isSubmitting ? "Enviando…" : "Enviar"}
             {!RSVP_CLOSED && <SendHorizontal aria-hidden />}
           </Button>
         </fieldset>
       </form>
-    </>
+    </div>
   );
 }

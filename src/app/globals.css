@@ -48,6 +48,39 @@
 }
 
 @layer components {
+  .panel {
+    min-height: calc(100lvh - 4rem);
+    overflow-x: clip;
+  }
+  /* Cada panel se fija al llegar a su final y el siguiente lo tapa */
+  @media (prefers-reduced-motion: no-preference) {
+    .panel {
+      position: sticky;
+      top: min(4rem, calc(100dvh - var(--panel-height, 200vh)));
+      box-shadow: 0 -1.5rem 3rem rgb(0 0 0 / 0.16);
+    }
+  }
+
+  /* Cruza en el primer 9 % del ciclo y espera el resto; cada estrella tiene su propio ritmo */
+  .shooting-star {
+    @apply absolute h-px w-40 rounded-full bg-gradient-to-r from-transparent to-white opacity-0;
+    animation: shooting-star 7s linear 1s infinite;
+  }
+  @keyframes shooting-star {
+    0% {
+      opacity: 0;
+      transform: rotate(155deg) translateX(0) scaleX(0.3);
+    }
+    2% {
+      opacity: 1;
+    }
+    9%,
+    100% {
+      opacity: 0;
+      transform: rotate(155deg) translateX(38rem) scaleX(1);
+    }
+  }
+
   /* Márgenes laterales comunes a toda la página */
   .shell {
     @apply mx-auto w-full max-w-6xl px-7 sm:px-12 lg:px-16;

@@ -1,46 +1,25 @@
 "use client";
 
 // LIBRARIES
-import AOS from "aos";
 import { useState, useEffect } from "react";
 import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import toast, { Toaster } from "react-hot-toast";
-import { Copy } from "lucide-react";
+import { MOTION_OK, whileHeld } from "@/lib/scroll";
+import { Toaster } from "react-hot-toast";
 
 // COMPONENTS
-import Card from "../components/card";
-import CardsData from "../utils/cards-data.json";
 import Carousel from "../components/carousel";
 import Contact, { RSVP_CLOSED } from "../components/form";
+import Dandelion from "../components/dandelion";
 import Footer from "../components/footer";
+import Gift from "../components/gift";
 import Header from "../components/header";
 import Hero from "../components/hero";
 import LinkButton from "../components/link-button";
 import Modal from "../components/modal";
+import Panel from "../components/panel";
+import Places from "../components/places";
 import Schedule from "../components/schedule";
 import Section from "../components/section";
-import Timer from "../components/countdown";
-import {
-  Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
-} from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
-
-gsap.registerPlugin(ScrollTrigger);
-
-const IBAN = "ES18 0239 0806 7737 1665 6826";
-
-const copyIban = () =>
-  navigator.clipboard
-    .writeText(IBAN)
-    .then(() => toast.success("¡IBAN copiado!"))
-    .catch((err) => {
-      console.error("Error al copiar el IBAN: ", err);
-      toast.error("No se ha podido copiar el IBAN");
-    });
 
 const inlineLink =
   "underline decoration-ochre decoration-2 underline-offset-4 hover:bg-ochre-light";
@@ -49,29 +28,9 @@ export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   useEffect(() => {
-    AOS.init({
-      duration: 700,
-      easing: "ease-out-cubic",
-      offset: 80,
-      once: true,
-      disable: () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    });
-  }, []);
-
-  useEffect(() => {
     const mm = gsap.matchMedia();
 
-    mm.add("(prefers-reduced-motion: no-preference)", () => {
-      gsap.fromTo(
-        ".dandelion-image",
-        { rotation: 8 },
-        {
-          rotation: -14,
-          transformOrigin: "50% 100%",
-          ease: "none",
-          scrollTrigger: { trigger: ".dandelion-image", scrub: 1 },
-        }
-      );
+    mm.add(MOTION_OK, () => {
       gsap.fromTo(
         ".bus-image",
         { xPercent: -100 },
@@ -79,13 +38,7 @@ export default function Page() {
           xPercent: 0,
           x: (_, bus: HTMLElement) => bus.parentElement!.offsetWidth - bus.offsetWidth,
           ease: "power2.inOut",
-          scrollTrigger: {
-            trigger: ".bus-road",
-            start: "top bottom",
-            end: "bottom center",
-            scrub: 2,
-            invalidateOnRefresh: true,
-          },
+          scrollTrigger: whileHeld("transporte"),
         }
       );
     });
@@ -112,25 +65,23 @@ export default function Page() {
       <Header />
       <main>
         <Hero />
-        {/* COUNTDOWN */}
-        <section className="overflow-hidden bg-ochre">
-          <div className="shell flex items-end justify-between gap-8 pt-16 lg:pt-20">
-            <div className="space-y-6 pb-16 lg:pb-24">
+        <Panel id="tempus" hold="h-[170svh]" className="flex overflow-hidden bg-ochre">
+          <div className="shell relative flex flex-1 pt-16 lg:items-center lg:pt-0">
+            <div className="relative z-10 space-y-6">
               <h2 className="font-display text-xl italic">Tempus Fugit</h2>
-              <Timer />
-              <p className="max-w-sm leading-relaxed">
-                Querida familia y amigos: ¡bienvenidos a nuestra boda!
+              <p className="font-display text-4xl leading-tight md:text-5xl md:leading-tight">
+                ¡Gracias a todos!
+              </p>
+              <p className="max-w-xs leading-relaxed">
+                Querida familia y amigos: gracias por acompañarnos en un día que no olvidaremos.
               </p>
             </div>
-            <img
-              width={302}
-              height={586}
-              className="dandelion-image -mb-4 h-auto w-24 shrink-0 sm:w-36 lg:mr-16 lg:w-44"
-              src="/images/dandelion.png"
-              alt=""
+            <Dandelion
+              panelId="tempus"
+              className="absolute -bottom-4 right-0 h-[62%] sm:right-12 lg:right-16 lg:h-[92%]"
             />
           </div>
-        </section>
+        </Panel>
 
         <Section id="localizacion" title="Cuándo y dónde">
           <div className="max-w-prose space-y-4">
@@ -204,7 +155,7 @@ export default function Page() {
           ></iframe>
         </Section>
 
-        <Section id="transporte" title="Transporte" className="bg-muted">
+        <Section id="transporte" title="Transporte" className="bg-muted" hold="h-[70svh]">
           <p className="max-w-prose">
             Para vuestra comodidad, vamos a organizar un par de autobuses y así os despreocupáis de
             conducir. El itinerario será el siguiente:
@@ -291,6 +242,14 @@ export default function Page() {
           className="bg-foreground text-background"
           titleClassName="text-ochre"
         >
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 !mt-0 overflow-hidden motion-reduce:hidden"
+          >
+            <span className="shooting-star left-[78%] top-[6%]" />
+            <span className="shooting-star left-[42%] top-[3%] [animation-delay:3.5s] [animation-duration:11s]" />
+            <span className="shooting-star left-[96%] top-[38%] [animation-delay:6s] [animation-duration:17s]" />
+          </div>
           <p className="max-w-prose">
             Nos encantaría que formarais parte de la banda sonora del día más especial de nuestras
             vidas. Hemos creado una playlist y nos gustaría que añadierais vuestras canciones
@@ -311,55 +270,15 @@ export default function Page() {
           />
         </Section>
 
-        <Section id="regalo" title="Oda a la generosidad">
-          <p className="font-display text-xl italic leading-relaxed">
-            No buscamos fortuna, solo tu compañía, <br />
-            pero si un detalle quieres tener... ¡Qué alegría! <br />
-            Tenemos una cuenta: ¡La hemos abierto conjunta! <br />
-            Si quieres participar, mira abajo y apunta.
-          </p>
-          <Accordion type="single" collapsible className="border-t">
-            <AccordionItem value="cuenta">
-              <AccordionTrigger>Cuenta bancaria</AccordionTrigger>
-              <AccordionContent>
-                <dl className="grid gap-x-6 gap-y-1 sm:grid-cols-[6rem_1fr] sm:gap-y-3">
-                  <dt className="text-muted-foreground">Titular</dt>
-                  <dd>Javier de la Vega | Esther Aragay</dd>
-                  <dt className="text-muted-foreground">IBAN</dt>
-                  <dd className="tabular-nums">{IBAN}</dd>
-                  <dt className="text-muted-foreground">Banco</dt>
-                  <dd>EVO Banco</dd>
-                </dl>
-                <Button variant="outline" size="sm" className="mt-5" onClick={copyIban}>
-                  <Copy aria-hidden />
-                  Copiar IBAN
-                </Button>
-              </AccordionContent>
-            </AccordionItem>
-          </Accordion>
-        </Section>
+        <Gift />
 
-        <Section id="sitios-de-interes" title="Sitios de interés" className="border-t">
+        <Section id="sitios-de-interes" title="Sitios de interés">
           <p className="max-w-prose">
             Estamos seguros de que a todos os encanta Asturias, pero es probable que no conozcáis
             esta zona más occidental. Por eso nos hace ilusión compartir con vosotros algunos de los
             lugares más destacados de la zona y que disfrutéis visitándolos tanto como nosotros.
           </p>
-          <div className="grid gap-x-6 gap-y-10 sm:grid-cols-2">
-            {CardsData.map((card) => (
-              <Card
-                key={card.id}
-                title={card.title}
-                description={card.description}
-                image={card.image}
-                link={card.link}
-              />
-            ))}
-          </div>
-          <LinkButton
-            text="Ver más sitios"
-            link="https://www.turismoasturias.es/descubre/costa/villas-marineras/marinera-ortiguera"
-          />
+          <Places />
         </Section>
 
         <Section id="asistencia" title="Asistencia" className="bg-muted">

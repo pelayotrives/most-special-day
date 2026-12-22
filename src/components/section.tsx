@@ -1,15 +1,13 @@
 import { cn } from "@/lib/utils";
+import Panel from "./panel";
 
-interface SectionProps {
-  id: string;
+interface SectionProps extends React.ComponentProps<typeof Panel> {
   title: string;
-  className?: string;
   titleClassName?: string;
-  children: React.ReactNode;
 }
 
-const Section = ({ id, title, className, titleClassName, children }: SectionProps) => (
-  <section id={id} className={cn("scroll-mt-16 py-20 lg:py-28", className)}>
+const Section = ({ title, className, titleClassName, children, ...props }: SectionProps) => (
+  <Panel className={cn("py-20 lg:py-28", className)} {...props}>
     <div className="shell grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-16">
       <h2
         className={cn(
@@ -19,11 +17,9 @@ const Section = ({ id, title, className, titleClassName, children }: SectionProp
       >
         {title}
       </h2>
-      <div data-aos="fade-up" className="min-w-0 space-y-8 leading-relaxed">
-        {children}
-      </div>
+      <div className="min-w-0 space-y-8 leading-relaxed">{children}</div>
     </div>
-  </section>
+  </Panel>
 );
 
 export default Section;

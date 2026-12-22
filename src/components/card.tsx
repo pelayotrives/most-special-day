@@ -17,7 +17,7 @@ const Card = ({ title, description, image, link }: CardProps) => (
         src={image}
         alt=""
         loading="lazy"
-        className="aspect-[3/2] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
+        className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
       />
     </div>
     <h3 className="mt-4 font-display text-xl underline-offset-4 group-hover:underline">{title}</h3>
