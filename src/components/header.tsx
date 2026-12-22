@@ -17,10 +17,7 @@ const Header = () => (
         <ul className="flex gap-7 text-sm">
           {HeaderData.map((link) => (
             <li key={link.id}>
-              <a
-                href={link.url}
-                className="py-2 decoration-ochre decoration-2 underline-offset-8 hover:underline"
-              >
+              <a href={link.url} className="link-hover py-2">
                 {link.name}
               </a>
             </li>

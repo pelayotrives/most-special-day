@@ -25,6 +25,8 @@ const Panel = ({ id, className, hold, children }: PanelProps) => {
 
   // Al tabular hacia atrás el foco puede caer en un panel ya tapado: se vuelve a descubrir
   const uncover = (event: React.FocusEvent) => {
+    // React también propaga aquí el foco de los portales, que no están dentro del panel
+    if (!panel.current!.contains(event.target)) return;
     if (!event.target.matches(":focus-visible")) return;
     const held = document.getElementById(`${id}-hold`)?.offsetHeight ?? 0;
     const covered =

@@ -21,9 +21,6 @@ import Places from "../components/places";
 import Schedule from "../components/schedule";
 import Section from "../components/section";
 
-const inlineLink =
-  "underline decoration-ochre decoration-2 underline-offset-4 hover:bg-ochre-light";
-
 export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
 
@@ -167,7 +164,7 @@ export default function Page() {
                 title: "Salida desde Navia",
                 detail: (
                   <a
-                    className={inlineLink}
+                    className="link"
                     target="_blank"
                     rel="noopener noreferrer"
                     href="https://maps.app.goo.gl/b9pheLVkQ4n1vYdZ8"
@@ -182,7 +179,7 @@ export default function Page() {
                 detail: (
                   <>
                     <a
-                      className={inlineLink}
+                      className="link"
                       target="_blank"
                       rel="noopener noreferrer"
                       href="https://maps.app.goo.gl/BC8Qnr1p1sgPTGnV7"
@@ -204,7 +201,7 @@ export default function Page() {
           {!RSVP_CLOSED && (
             <p>
               Por favor, confirmad si utilizaréis este servicio en el{" "}
-              <a href="#asistencia" className={inlineLink}>
+              <a href="#asistencia" className="link">
                 formulario de la última sección
               </a>
               .

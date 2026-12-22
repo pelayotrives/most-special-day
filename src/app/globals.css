@@ -82,6 +82,23 @@
     }
   }
 
+  /* Subrayado único de la web: `link` siempre visible, `link-hover` solo al pasar por encima */
+  .link,
+  .link-hover {
+    @apply underline decoration-1 underline-offset-4;
+    transition: text-decoration-color 0.2s;
+  }
+  .link {
+    @apply decoration-ochre/60;
+  }
+  .link-hover {
+    @apply decoration-transparent;
+  }
+  :is(.link, .link-hover):is(:hover, :focus-visible),
+  .group:hover .link-hover {
+    @apply decoration-ochre;
+  }
+
   /* Márgenes laterales comunes a toda la página */
   .shell {
     @apply mx-auto w-full max-w-6xl px-7 sm:px-12 lg:px-16;

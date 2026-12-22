@@ -20,7 +20,7 @@ const Card = ({ title, description, image, link }: CardProps) => (
         className="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none"
       />
     </div>
-    <h3 className="mt-4 font-display text-xl underline-offset-4 group-hover:underline">{title}</h3>
+    <h3 className="mt-4 font-display text-xl link-hover">{title}</h3>
     <p className="mt-1 text-sm text-muted-foreground">{description}</p>
   </a>
 );
