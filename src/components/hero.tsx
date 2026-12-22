@@ -66,13 +66,13 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
       className="flex flex-col bg-[linear-gradient(to_bottom,transparent_60%,hsl(var(--ochre))_60%)] py-10 lg:pb-14"
     >
       <div ref={root} className="shell flex flex-1 flex-col gap-8">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <h1 className="font-display text-5xl leading-none tracking-tight md:text-6xl lg:text-7xl lg:leading-none">
             Esther <span className="italic text-ochre-dark">&</span> Javier
           </h1>
           <div className="flex flex-wrap items-center gap-3">
-            <p className="min-w-32 text-sm leading-6 md:text-right">
-              <span className="flex md:justify-end">
+            <p className="min-w-32 text-sm leading-6 lg:text-right">
+              <span className="flex lg:justify-end">
                 12/07/2025
                 <span className="eternity flex items-center overflow-hidden text-ochre-dark motion-safe:w-0">
                   <span className="mx-1.5">–</span>
@@ -93,8 +93,10 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
               </span>
               <span className="text-muted-foreground">La Braña, Asturias</span>
             </p>
-            <Tour onEnd={onTourEnd} />
-            <AudioButton />
+            <div className="flex gap-3">
+              <Tour onEnd={onTourEnd} />
+              <AudioButton />
+            </div>
           </div>
         </div>
         <figure className="relative min-h-80 flex-1 overflow-hidden rounded-lg bg-muted">

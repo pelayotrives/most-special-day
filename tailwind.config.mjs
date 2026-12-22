@@ -30,6 +30,7 @@ export default {
         border: token("border"),
         input: token("input"),
         ring: token("ring"),
+        sea: token("sea"),
         ochre: { light: token("ochre-light"), DEFAULT: token("ochre"), dark: token("ochre-dark") },
       },
       keyframes: {

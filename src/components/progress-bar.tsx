@@ -25,7 +25,7 @@ const ProgressBar = () => {
       aria-hidden
       className="pointer-events-none fixed inset-x-0 bottom-0 z-[9998] h-1 bg-foreground"
     >
-      <div ref={bar} className="h-full origin-left bg-ochre [scale:0_1]" />
+      <div ref={bar} className="h-full origin-left bg-sea [scale:0_1]" />
     </div>
   );
 };
