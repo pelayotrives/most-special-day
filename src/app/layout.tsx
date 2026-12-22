@@ -40,6 +40,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <script dangerouslySetInnerHTML={{ __html: START_AT_TOP }} />
         {children}
+        <div aria-hidden className="intro">
+          <span />
+          <span />
+          <img src="/logos/main-logo.svg" alt="" />
+        </div>
       </body>
     </html>
   );

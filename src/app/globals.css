@@ -82,6 +82,62 @@
     }
   }
 
+  /* On every load two black halves close over the page, show the logo and open again */
+  .intro {
+    @apply pointer-events-none fixed inset-0 z-[60] overflow-hidden motion-reduce:hidden;
+    animation: intro-end 0s 2.6s both;
+  }
+  .intro span {
+    @apply absolute inset-x-0 h-[50.1%] bg-foreground;
+    --away: -101%;
+    animation: intro-half 2.6s both;
+  }
+  .intro span + span {
+    @apply bottom-0;
+    --away: 101%;
+  }
+  .intro img {
+    @apply absolute inset-0 m-auto h-24;
+    animation: intro-logo 2.6s both;
+  }
+  @keyframes intro-half {
+    0% {
+      transform: translateY(var(--away));
+      animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+    }
+    25%,
+    70% {
+      transform: none;
+      animation-timing-function: cubic-bezier(0.7, 0, 0.2, 1);
+    }
+    100% {
+      transform: translateY(var(--away));
+    }
+  }
+  @keyframes intro-logo {
+    0%,
+    22% {
+      opacity: 0;
+      filter: blur(18px);
+      transform: scale(1.08);
+    }
+    46%,
+    62% {
+      opacity: 1;
+      filter: none;
+      transform: none;
+    }
+    74%,
+    100% {
+      opacity: 0;
+    }
+  }
+  @keyframes intro-end {
+    to {
+      visibility: hidden;
+    }
+  }
+
   /* The only underline on the site: `link` is always visible, `link-hover` only on hover */
   .link,
   .link-hover {
