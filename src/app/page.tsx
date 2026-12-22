@@ -15,11 +15,13 @@ import Gift from "../components/gift";
 import Header from "../components/header";
 import Hero from "../components/hero";
 import LinkButton from "../components/link-button";
+import Map from "../components/map";
 import Modal from "../components/modal";
 import Panel from "../components/panel";
 import Places from "../components/places";
 import Schedule from "../components/schedule";
 import Section from "../components/section";
+import ShootingStars from "../components/shooting-stars";
 
 export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -45,6 +47,7 @@ export default function Page() {
       <main>
         <Hero onTourEnd={openModal} />
         <Panel id="tempus" hold="h-[170svh]" className="flex overflow-hidden bg-ochre">
+          <ShootingStars className="night hidden" />
           <div className="shell relative flex flex-1 pt-16 lg:items-center lg:pt-0">
             <div className="relative z-10 space-y-6">
               <h2 className="font-display text-xl italic">Tempus Fugit</h2>
@@ -124,17 +127,13 @@ export default function Page() {
               },
             ]}
           />
-          <iframe
+          <Map
             title="Mapa de la Parroquia de Nuestra Señora de La Braña"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d2895.2794262438165!2d-6.861466487302301!3d43.47563867099053!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xd3165e880fc28cb%3A0xd675a5006de9c171!2sParroquia%20de%20Nuestra%20Se%C3%B1ora%20de%20La%20Bra%C3%B1a!5e0!3m2!1ses!2ses!4v1733343729611!5m2!1ses!2ses"
-            className="h-80 w-full rounded-lg border-none grayscale lg:h-96"
-            allowFullScreen
-            loading="lazy"
-            referrerPolicy="no-referrer-when-downgrade"
-          ></iframe>
+          />
         </Section>
 
-        <Section id="transporte" title="Transporte" className="bg-muted" hold="h-[220svh]">
+        <Section id="transporte" title="Transporte" className="bg-muted" hold="h-[170svh]">
           <p className="max-w-prose">
             Para vuestra comodidad, vamos a organizar un par de autobuses y así os despreocupáis de
             conducir. El itinerario será el siguiente:
@@ -231,14 +230,7 @@ export default function Page() {
             link="https://open.spotify.com/playlist/3h5PyVNSerLzbi3z6YUeMW?si=h0sUCX4ZRO-Gk1yxvryCsA&pt=3cf1dcefac3cd723f4614fe027c2e362&pi=4fazhxdTR5WR4"
             className="bg-ochre text-foreground hover:bg-ochre-light"
           />
-          <div
-            aria-hidden
-            className="absolute inset-0 -z-10 !mt-0 overflow-hidden motion-reduce:hidden"
-          >
-            <span className="shooting-star left-[78%] top-[6%]" />
-            <span className="shooting-star left-[42%] top-[3%] [animation-delay:3.5s] [animation-duration:11s]" />
-            <span className="shooting-star left-[96%] top-[38%] [animation-delay:6s] [animation-duration:17s]" />
-          </div>
+          <ShootingStars />
         </Section>
 
         <Gift />

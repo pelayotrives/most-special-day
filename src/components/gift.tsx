@@ -18,13 +18,11 @@ gsap.registerPlugin(SplitText);
 
 const IBAN = "ES18 0239 0806 7737 1665 6826";
 
-/** `silent` skips the error: browsers may refuse a copy that no click started. */
-const copyIban = (silent = false) =>
+const copyIban = () =>
   navigator.clipboard
     .writeText(IBAN)
     .then(() => toast.success("¡IBAN copiado!"))
     .catch((err) => {
-      if (silent) return;
       console.error("Error al copiar el IBAN: ", err);
       toast.error("No se ha podido copiar el IBAN");
     });
@@ -67,10 +65,9 @@ const Gift = () => {
         .set(".tap", { x: toCopyButton("x"), y: toCopyButton("y"), scale: 2.4 })
         .to(".tap", { opacity: 0.9, scale: 1, duration: 0.45 })
         .call(() => {
+          // Only the gesture: the visitor's clipboard is left alone
           const button = copyButton();
-          if (!button) return;
-          gsap.to(button, { scale: 0.95, duration: 0.12, yoyo: true, repeat: 1 });
-          copyIban(true);
+          if (button) gsap.to(button, { scale: 0.95, duration: 0.12, yoyo: true, repeat: 1 });
         })
         .to(".tap", { opacity: 0, scale: 2.8, duration: 0.5 }, "+=0.12");
 
@@ -142,7 +139,7 @@ const Gift = () => {
                 <dt className="text-muted-foreground">Banco</dt>
                 <dd>EVO Banco</dd>
               </dl>
-              <Button variant="outline" size="sm" className="copy mt-5" onClick={() => copyIban()}>
+              <Button variant="outline" size="sm" className="copy mt-5" onClick={copyIban}>
                 <Copy aria-hidden />
                 Copiar IBAN
               </Button>

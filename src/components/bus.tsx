@@ -221,9 +221,7 @@ const Bus = ({ panelId }: { panelId: string }) => {
         // Road vibration, then the nose dips while braking and springs back on stopping
         .to(drive, { bob: -2.4, duration: 0.16, ease: "sine.inOut", yoyo: true, repeat: 17 }, 1.8)
         .to(drive, { tilt: 0.006, duration: 1.4, ease: "sine.in" }, 4.4)
-        .to(drive, { tilt: 0, duration: 1.1, ease: "elastic.out(1, 0.45)" }, 5.8)
-        // Parked for a moment, so that a fast scroll does not cover it halfway
-        .to({}, { duration: 1 });
+        .to(drive, { tilt: 0, duration: 0.6, ease: "elastic.out(1, 0.45)" }, 5.8);
 
       return () => gsap.ticker.remove(animate);
     });

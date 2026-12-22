@@ -4,10 +4,12 @@ import { MOTION_OK, whileHeld } from "@/lib/scroll";
 import Thanks from "../utils/thanks-strokes.json";
 import AudioButton from "./audio";
 import Panel from "./panel";
+import PhotoTexture from "./photo-texture";
 import Tour from "./tour";
 
 // GSAP rounds strokeDashoffset to integers: with pathLength 1 the stroke would pop in at once
 const PEN_STEPS = 10000;
+const PRINT_SHADOW = "0 10px 30px rgb(0 0 0 / 0.35)";
 
 const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
   const root = useRef<HTMLDivElement>(null);
@@ -27,6 +29,19 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
         0
       );
       tl.fromTo(".shade", { opacity: 0 }, { opacity: 1, duration: 3 }, 0);
+      // The picture turns into an old print: white border, shadow and worn surface
+      tl.to(
+        ".frame",
+        { borderWidth: () => (window.innerWidth < 1024 ? 10 : 18), duration: 2.5 },
+        0
+      );
+      tl.fromTo(
+        "figure",
+        { boxShadow: "0 0 0 rgb(0 0 0 / 0)" },
+        { boxShadow: PRINT_SHADOW, duration: 2.5 },
+        0
+      );
+      tl.to(".texture", { opacity: 1, duration: 3 }, 0.5);
 
       // Each stroke lasts as long as it measures, so the hand writes at a constant speed
       let at = 1;
@@ -96,6 +111,7 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
             className="absolute inset-0 size-full object-cover object-[36%_20%] motion-reduce:grayscale"
           />
           <div className="shade absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent motion-safe:opacity-0" />
+          <PhotoTexture className="texture motion-safe:opacity-0" />
           <svg
             role="img"
             aria-label="¡Gracias por haberlo hecho posible!"
@@ -112,6 +128,7 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
               />
             ))}
           </svg>
+          <div className="frame absolute inset-0 border-white motion-reduce:border-[10px] lg:motion-reduce:border-[18px]" />
         </figure>
       </div>
     </Panel>

@@ -95,6 +95,7 @@ const Dandelion = ({ panelId, className }: { panelId: string; className?: string
         .fromTo(canvas, { rotation: 4 }, { rotation: -3, duration: 9 }, 0)
         .to(panel, { backgroundColor: night.backgroundColor, duration: 1.6 }, 2)
         .to(panel, { color: night.color, duration: 0.2 }, 2.4)
+        .set(panel.querySelector(".night"), { display: "block" }, 3)
         .to({}, { duration: 1.5 });
     });
 

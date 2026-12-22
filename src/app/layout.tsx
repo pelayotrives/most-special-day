@@ -25,6 +25,11 @@ export const metadata: Metadata = {
   manifest: "/favicon/site.webmanifest",
 };
 
+// Runs before the first paint: a reload starts at the top, even with a #section in the URL
+const START_AT_TOP = `history.scrollRestoration = "manual";
+if (location.hash && performance.getEntriesByType("navigation")[0]?.type === "reload")
+  history.replaceState(null, "", location.pathname + location.search);`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html
@@ -32,7 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       data-scroll-behavior="smooth"
       className={`${sans.variable} ${display.variable}`}
     >
-      <body>{children}</body>
+      <body>
+        <script dangerouslySetInnerHTML={{ __html: START_AT_TOP }} />
+        {children}
+      </body>
     </html>
   );
 }
