@@ -87,7 +87,6 @@ export default {
       },
     },
   },
-  plugins: [tailwindcssAnimate],
   plugins: [
     tailwindcssAnimate,
     plugin(({ addUtilities }) => {
