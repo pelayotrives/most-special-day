@@ -2,13 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
 import toast from "react-hot-toast";
-import { Copy } from "lucide-react";
+import { Copy, HeartHandshake } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { MOTION_OK, whileHeld } from "@/lib/scroll";
 import Section from "./section";
@@ -34,10 +35,17 @@ const Gift = () => {
     const mm = gsap.matchMedia(root);
 
     mm.add(MOTION_OK, () => {
+      // Measured on the anchors: a covered sticky panel still counts as being in the viewport
+      const start = document.getElementById("regalo")!;
+      const next = document.getElementById("sitios-de-interes")!;
+      const isVisible = () =>
+        start.getBoundingClientRect().top < window.innerHeight &&
+        next.getBoundingClientRect().top > 0;
+
       const { chars } = SplitText.create(".ode", { type: "words,chars" });
       gsap.set(chars, { opacity: 0 });
 
-      // A finger tapping the accordion, only once
+      // A finger tapping the accordion, once per visit to the section
       const tap = gsap
         .timeline({ paused: true })
         .fromTo(".tap", { opacity: 0, scale: 2.4 }, { opacity: 0.9, scale: 1, duration: 0.45 })
@@ -49,12 +57,35 @@ const Gift = () => {
       const writing = gsap.timeline({
         scrollTrigger: { ...whileHeld("regalo"), start: "top bottom+=20%" },
         onUpdate: () => {
-          if (writing.progress() > 0.72) tap.play();
+          if (writing.progress() > 0.72 && isVisible()) tap.play();
         },
       });
       writing
         .to(chars, { opacity: 1, duration: 0.01, stagger: { amount: 0.7 } })
         .to({}, { duration: 0.29 });
+
+      const reset = () => {
+        if (isVisible()) return;
+        tap.pause(0);
+        setOpen("");
+      };
+      window.addEventListener("scroll", reset, { passive: true });
+
+      // Closing it above the viewport must not move what the visitor is looking at
+      const nextY = () => next.getBoundingClientRect().top + window.scrollY;
+      let y = nextY();
+      const observer = new ResizeObserver(() => {
+        const shift = nextY() - y;
+        y += shift;
+        const wasPassed = next.getBoundingClientRect().top - shift <= 0;
+        if (wasPassed) window.scrollBy({ top: shift, behavior: "instant" });
+      });
+      observer.observe(root.current!);
+
+      return () => {
+        window.removeEventListener("scroll", reset);
+        observer.disconnect();
+      };
     });
 
     return () => mm.revert();
@@ -98,6 +129,13 @@ const Gift = () => {
             </AccordionContent>
           </AccordionItem>
         </Accordion>
+        <Alert role="note" className="border-ochre bg-ochre-light">
+          <HeartHandshake className="size-5" aria-hidden />
+          <AlertTitle className="leading-normal">Ya no se aceptan donaciones</AlertTitle>
+          <AlertDescription>
+            La boda ya se ha celebrado. ¡Muchas gracias a todos por vuestras aportaciones!
+          </AlertDescription>
+        </Alert>
       </div>
     </Section>
   );

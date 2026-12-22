@@ -12,7 +12,7 @@ const HotelCarousel = () => (
   <Carousel opts={{ align: "start", loop: true }} aria-label="Hoteles recomendados">
     <CarouselContent className="-ml-6">
       {SlidesData.map((slide) => (
-        <CarouselItem key={slide.id} className="flex flex-col pl-6 sm:basis-1/2">
+        <CarouselItem key={slide.id} className="flex flex-col pb-1 pl-6 sm:basis-1/2">
           <img
             className="aspect-[3/2] w-full rounded-lg object-cover"
             src={slide.image}

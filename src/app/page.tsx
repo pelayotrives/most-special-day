@@ -2,11 +2,10 @@
 
 // LIBRARIES
 import { useCallback, useEffect, useState } from "react";
-import { gsap } from "gsap";
-import { MOTION_OK, whileHeld } from "@/lib/scroll";
 import { Toaster } from "react-hot-toast";
 
 // COMPONENTS
+import Bus from "../components/bus";
 import Carousel from "../components/carousel";
 import Contact, { RSVP_CLOSED } from "../components/form";
 import Dandelion from "../components/dandelion";
@@ -24,25 +23,6 @@ import Section from "../components/section";
 export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const openModal = useCallback(() => setIsModalOpen(true), []);
-
-  useEffect(() => {
-    const mm = gsap.matchMedia();
-
-    mm.add(MOTION_OK, () => {
-      gsap.fromTo(
-        ".bus-image",
-        { xPercent: -100 },
-        {
-          xPercent: 0,
-          x: (_, bus: HTMLElement) => bus.parentElement!.offsetWidth - bus.offsetWidth,
-          ease: "power2.inOut",
-          scrollTrigger: whileHeld("transporte"),
-        }
-      );
-    });
-
-    return () => mm.revert();
-  }, []);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -208,15 +188,7 @@ export default function Page() {
               .
             </p>
           )}
-          <div className="bus-road overflow-hidden border-b-2 border-foreground">
-            <img
-              width={1086}
-              height={328}
-              className="bus-image h-auto w-60 sm:w-80"
-              src="/images/bus.png"
-              alt=""
-            />
-          </div>
+          <Bus panelId="transporte" />
         </Section>
 
         <Section id="alojamiento" title="Alojamiento">

@@ -61,7 +61,11 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
           const slides =
             section.panel.querySelectorAll('[aria-roledescription="slide"]').length - 1;
           if (next) carousel.current = { next, slides, at: y };
-        } else y += distance;
+        } else {
+          // Follow the page if a section above changed height
+          if (Math.abs(window.scrollY - y) > 1) y = window.scrollY;
+          y += distance;
+        }
         window.scrollTo({ top: y, behavior: "instant" });
       }
 
@@ -101,18 +105,18 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
             data-tour
             role="group"
             aria-label="Guía automática"
-            className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 gap-1 rounded-full border border-background/40 bg-primary p-1 shadow-lg"
+            className="fixed bottom-6 left-1/2 z-40 flex -translate-x-1/2 rounded-full border border-background/40 bg-primary p-1 shadow-lg"
           >
             <Button
               autoFocus
-              className="w-28 rounded-full ring-offset-primary hover:bg-background/15"
+              className="rounded-full pl-4 pr-2.5 ring-offset-primary hover:bg-background/15"
               onClick={() => setState(playing ? "paused" : "playing")}
             >
               {playing ? <Pause aria-hidden /> : <Play aria-hidden />}
               {playing ? "Pausar" : "Proseguir"}
             </Button>
             <Button
-              className="rounded-full ring-offset-primary hover:bg-background/15"
+              className="rounded-full pl-2.5 pr-4 ring-offset-primary hover:bg-background/15"
               onClick={() => setState("idle")}
             >
               <Square aria-hidden />
