@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
-// Con `false` desaparece el aviso y el formulario vuelve a admitir envíos
+// Set to `false` to hide the notice and accept submissions again
 export const RSVP_CLOSED: boolean = true;
 
 const closedField = "disabled:border-border disabled:bg-accent disabled:opacity-100";

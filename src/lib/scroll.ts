@@ -5,9 +5,9 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const MOTION_OK = "(prefers-reduced-motion: no-preference)";
 
-/** ScrollTrigger que avanza mientras el Panel `id` está retenido por su `hold`. */
+/** ScrollTrigger that progresses while the Panel `id` is held by its `hold`. */
 export const whileHeld = (id: string): ScrollTrigger.Vars => ({
-  // Elemento y no selector: dentro de un gsap.context con scope no se encontraría
+  // An element, not a selector: a scoped gsap.context would not find it
   trigger: document.getElementById(`${id}-hold`),
   start: "top bottom",
   end: "bottom bottom",

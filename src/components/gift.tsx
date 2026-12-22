@@ -37,7 +37,7 @@ const Gift = () => {
       const { chars } = SplitText.create(".ode", { type: "words,chars" });
       gsap.set(chars, { opacity: 0 });
 
-      // Un dedo que toca el desplegable, una sola vez
+      // A finger tapping the accordion, only once
       const tap = gsap
         .timeline({ paused: true })
         .fromTo(".tap", { opacity: 0, scale: 2.4 }, { opacity: 0.9, scale: 1, duration: 0.45 })

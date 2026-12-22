@@ -4,12 +4,12 @@ import { cn } from "@/lib/utils";
 interface PanelProps {
   id: string;
   className?: string;
-  /** Alto del scroll extra durante el que el panel se queda quieto, p. ej. "h-[100svh]" */
+  /** Height of the extra scroll during which the panel stays still, e.g. "h-[100svh]" */
   hold?: string;
   children: React.ReactNode;
 }
 
-/** Bloque a pantalla completa que se queda fijo al final mientras el siguiente lo tapa. */
+/** Full-screen block that sticks at its end while the next one covers it. */
 const Panel = ({ id, className, hold, children }: PanelProps) => {
   const anchor = useRef<HTMLDivElement>(null);
   const panel = useRef<HTMLElement>(null);
@@ -23,9 +23,9 @@ const Panel = ({ id, className, hold, children }: PanelProps) => {
     return () => observer.disconnect();
   }, []);
 
-  // Al tabular hacia atrás el foco puede caer en un panel ya tapado: se vuelve a descubrir
+  // Tabbing backwards can focus something in a covered panel, so uncover it
   const uncover = (event: React.FocusEvent) => {
-    // React también propaga aquí el foco de los portales, que no están dentro del panel
+    // React also bubbles focus from portals, which are not inside the panel
     if (!panel.current!.contains(event.target)) return;
     if (!event.target.matches(":focus-visible")) return;
     const held = document.getElementById(`${id}-hold`)?.offsetHeight ?? 0;
@@ -38,7 +38,7 @@ const Panel = ({ id, className, hold, children }: PanelProps) => {
 
   return (
     <>
-      {/* El ancla va fuera porque un elemento sticky no conserva su posición real */}
+      {/* The anchor sits outside because a sticky element does not keep its real position */}
       <div id={id} ref={anchor} className="scroll-mt-16" />
       <section ref={panel} onFocus={uncover} className={cn("panel bg-background", className)}>
         {children}

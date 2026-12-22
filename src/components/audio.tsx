@@ -9,7 +9,7 @@ const AudioButton = () => {
   const audioRef = useRef<HTMLAudioElement>(null);
 
   const togglePlay = () => {
-    // Audio no existe en el servidor: se crea en el primer clic
+    // Audio does not exist on the server, so it is created on the first click
     audioRef.current ??= new Audio("/audio/mighty_oaks_the_great_northwest.mp3");
     if (isPlaying) {
       audioRef.current.pause();

@@ -1,7 +1,7 @@
 "use client";
 
 // LIBRARIES
-import { useState, useEffect } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { gsap } from "gsap";
 import { MOTION_OK, whileHeld } from "@/lib/scroll";
 import { Toaster } from "react-hot-toast";
@@ -23,6 +23,7 @@ import Section from "../components/section";
 
 export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const openModal = useCallback(() => setIsModalOpen(true), []);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -61,7 +62,7 @@ export default function Page() {
       <Toaster position="top-right" toastOptions={{ className: "text-sm" }} />
       <Header />
       <main>
-        <Hero />
+        <Hero onTourEnd={openModal} />
         <Panel id="tempus" hold="h-[170svh]" className="flex overflow-hidden bg-ochre">
           <div className="shell relative flex flex-1 pt-16 lg:items-center lg:pt-0">
             <div className="relative z-10 space-y-6">

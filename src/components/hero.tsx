@@ -6,10 +6,10 @@ import AudioButton from "./audio";
 import Panel from "./panel";
 import Tour from "./tour";
 
-// GSAP redondea strokeDashoffset a enteros: con pathLength 1 el trazo saldría de golpe
+// GSAP rounds strokeDashoffset to integers: with pathLength 1 the stroke would pop in at once
 const PEN_STEPS = 10000;
 
-const Hero = () => {
+const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
   const root = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -28,7 +28,7 @@ const Hero = () => {
       );
       tl.fromTo(".shade", { opacity: 0 }, { opacity: 1, duration: 3 }, 0);
 
-      // Cada trazo dura lo que mide, para que la mano escriba a velocidad constante
+      // Each stroke lasts as long as it measures, so the hand writes at a constant speed
       let at = 1;
       gsap.utils.toArray<SVGPathElement>("figure path").forEach((path, i) => {
         const duration = Thanks.strokes[i].length / 5000;
@@ -37,7 +37,7 @@ const Hero = () => {
         at += duration;
       });
 
-      // La fecha se vuelve «para siempre»
+      // The date becomes “forever”
       tl.to(".eternity", { width: "auto", duration: 0.4 });
       tl.to(".eternity path", { strokeDashoffset: 0, duration: 1.2 });
       tl.to(".eternity svg", { scale: 1.25, duration: 0.4, ease: "power1.out" });
@@ -82,7 +82,7 @@ const Hero = () => {
               </span>
               <span className="text-muted-foreground">La Braña, Asturias</span>
             </p>
-            <Tour />
+            <Tour onEnd={onTourEnd} />
             <AudioButton />
           </div>
         </div>

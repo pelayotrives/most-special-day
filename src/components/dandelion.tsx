@@ -7,7 +7,7 @@ attribute vec2 a;
 varying vec2 uv;
 void main() { uv = a * .5 + .5; gl_Position = vec4(a, 0., 1.); }`;
 
-// `p` usa el radio de la flor como unidad y su centro como origen, igual en las dos imágenes.
+// `p` is measured in flower radii from the flower centre, so it maps to the same spot in both images.
 const FRAGMENT = `
 precision highp float;
 varying vec2 uv;
@@ -28,16 +28,16 @@ void main() {
   float stem = smoothstep(.75, 1.05, p.y);
   float n = mix(noise(p * 6.), .5, stem);
 
-  // El cambio nace en el centro y sale hacia fuera a mechones
+  // The change starts at the centre and spreads outwards in tufts
   float k = smoothstep(0., 1., t * 2.2 - min(r, 1.) * .5 - max(r - 1., 0.) * .2 - n * .4);
 
-  // Tinta: las líneas se abren y se aclaran a la vez que el fondo se oscurece
+  // Ink: lines open up and brighten while the background darkens
   vec2 q = p * (1. - .12 * k);
   vec4 a = texture2D(ink, vec2(.5 + q.x * .4, (480. + 400. * q.y) / 1720.));
   float inkA = a.a * (1. - smoothstep(.45, 1., k));
   vec3 inkC = mix(vec3(.08), vec3(1., .96, .88), max(smoothstep(.1, .55, k), smoothstep(.22, .34, t)));
 
-  // Foto: el vilano brota desde cada semilla hasta su tamaño real
+  // Photo: the fluff grows out of each seed up to its real size
   vec2 s = p * mix(mix(1.5, 1., k), 1., stem) + (n - .5) * .2 * (1. - k);
   s.x -= .14 * smoothstep(.5, 1., s.y) + .05 * smoothstep(1., 3.1, p.y);
   vec2 ph = vec2((530. + 345. * s.x) / 1024., (329. + 345. * s.y) / 683.);
@@ -100,7 +100,7 @@ async function createMorph(canvas: HTMLCanvasElement) {
   };
 }
 
-/** Dibujo a tinta que se convierte en una foto real mientras el Panel `panelId` está retenido. */
+/** Ink drawing that morphs into a real photo while the Panel `panelId` is held. */
 const Dandelion = ({ panelId, className }: { panelId: string; className?: string }) => {
   const ref = useRef<HTMLCanvasElement>(null);
 

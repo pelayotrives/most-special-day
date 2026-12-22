@@ -52,7 +52,7 @@
     min-height: calc(100lvh - 4rem);
     overflow-x: clip;
   }
-  /* Cada panel se fija al llegar a su final y el siguiente lo tapa */
+  /* Each panel sticks once its end is reached and the next one slides over it */
   @media (prefers-reduced-motion: no-preference) {
     .panel {
       position: sticky;
@@ -61,7 +61,7 @@
     }
   }
 
-  /* Cruza en el primer 9 % del ciclo y espera el resto; cada estrella tiene su propio ritmo */
+  /* Crosses during the first 9% of the cycle, then waits; each star has its own pace */
   .shooting-star {
     @apply absolute h-0.5 w-48 rounded-full bg-gradient-to-r from-transparent to-white opacity-0;
     filter: drop-shadow(0 0 4px hsl(var(--ochre-light)));
@@ -82,7 +82,7 @@
     }
   }
 
-  /* Subrayado único de la web: `link` siempre visible, `link-hover` solo al pasar por encima */
+  /* The only underline on the site: `link` is always visible, `link-hover` only on hover */
   .link,
   .link-hover {
     @apply underline decoration-1 underline-offset-4;
@@ -99,7 +99,7 @@
     @apply decoration-ochre;
   }
 
-  /* Márgenes laterales comunes a toda la página */
+  /* Side margins shared by the whole page */
   .shell {
     @apply mx-auto w-full max-w-6xl px-7 sm:px-12 lg:px-16;
   }

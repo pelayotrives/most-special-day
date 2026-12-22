@@ -1,26 +1,34 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pause, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-// Fracción de la altura de la ventana que se recorre por segundo
+// Fraction of the viewport height covered per second
 const SPEED = 0.22;
-// Espera al final de cada sección, en ms
+// Rest at the end of each section, in ms
 const REST = 2000;
+// Time each carousel slide stays on screen, in ms
+const SLIDE = 1600;
 
-/** Píxeles que faltan hasta el final de la sección actual (Infinity si ya no quedan). */
-const toSectionEnd = () => {
-  const ends = [...document.querySelectorAll(".panel")]
-    .slice(1)
-    // El ancla previa al panel no es sticky: marca dónde acaba de verdad la sección anterior
-    .map((panel) => panel.previousElementSibling!.getBoundingClientRect().top);
-  ends.push(document.querySelector("main")!.getBoundingClientRect().bottom);
-  return Math.min(...ends.map((end) => end - window.innerHeight).filter((px) => px > 1));
+/** Section whose end comes next and the pixels left to reach it, if any. */
+const nextSectionEnd = () => {
+  const panels = [...document.querySelectorAll(".panel")];
+  return panels
+    .map((panel, i) => {
+      // The anchor before a panel is not sticky: it marks where the previous section really ends
+      const end = panels[i + 1]
+        ? panels[i + 1].previousElementSibling!.getBoundingClientRect().top
+        : panel.parentElement!.getBoundingClientRect().bottom;
+      return { panel, left: end - window.innerHeight };
+    })
+    .find(({ left }) => left > 1);
 };
 
-const Tour = () => {
+const Tour = ({ onEnd }: { onEnd: () => void }) => {
   const [state, setState] = useState<"idle" | "playing" | "paused">("idle");
   const playing = state === "playing";
+  // Carousel being shown; kept in a ref so that pausing does not lose the remaining slides
+  const carousel = useRef<{ next: HTMLButtonElement; slides: number; at: number } | null>(null);
 
   useEffect(() => {
     if (!playing) return;
@@ -28,21 +36,42 @@ const Tour = () => {
     let y = window.scrollY;
     let last = performance.now();
     let restUntil = 0;
+    // The visitor scrolled away while paused
+    if (carousel.current && Math.abs(carousel.current.at - y) > 2) carousel.current = null;
+
     let frame = requestAnimationFrame(function step(now) {
-      // Tope de 50 ms: al volver de otra pestaña no debe pegar un salto
+      // Capped at 50 ms so that coming back from another tab does not cause a jump
       const distance = (Math.min(now - last, 50) / 1000) * window.innerHeight * SPEED;
       last = now;
-      if (now >= restUntil) {
-        const left = toSectionEnd();
-        if (left <= distance) restUntil = now + REST;
-        y += Math.min(distance, left);
+
+      if (now >= restUntil && carousel.current) {
+        const { next, slides } = carousel.current;
+        if (slides > 0 && !next.disabled) {
+          next.click();
+          carousel.current.slides--;
+          restUntil = now + SLIDE;
+        } else carousel.current = null;
+      } else if (now >= restUntil) {
+        const section = nextSectionEnd();
+        // 2 px margin: 1 that nextSectionEnd already skips and 1 from scroll rounding
+        if (section && section.left <= distance + 2) {
+          y = window.scrollY + section.left;
+          restUntil = now + REST;
+          const next = section.panel.querySelector<HTMLButtonElement>("[data-carousel-next]");
+          const slides =
+            section.panel.querySelectorAll('[aria-roledescription="slide"]').length - 1;
+          if (next) carousel.current = { next, slides, at: y };
+        } else y += distance;
         window.scrollTo({ top: y, behavior: "instant" });
       }
-      if (y >= document.documentElement.scrollHeight - window.innerHeight) setState("idle");
-      else frame = requestAnimationFrame(step);
+
+      if (y >= document.documentElement.scrollHeight - window.innerHeight) {
+        setState("idle");
+        onEnd();
+      } else frame = requestAnimationFrame(step);
     });
 
-    // Cualquier gesto pausa y devuelve el control; los botones de la guía van por su clic
+    // Any gesture pauses and hands control back; the tour buttons rely on their own click
     const pause = (event: Event) => {
       if (!(event.target as Element).closest?.("[data-tour]")) setState("paused");
     };
@@ -53,7 +82,7 @@ const Tour = () => {
       cancelAnimationFrame(frame);
       gestures.forEach((name) => window.removeEventListener(name, pause));
     };
-  }, [playing]);
+  }, [playing, onEnd]);
 
   return (
     <>

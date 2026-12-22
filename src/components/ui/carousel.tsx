@@ -220,6 +220,7 @@ const CarouselNext = React.forwardRef<HTMLButtonElement, React.ComponentProps<ty
             : "-bottom-12 left-1/2 -translate-x-1/2 rotate-90",
           className
         )}
+        data-carousel-next
         disabled={!canScrollNext}
         onClick={scrollNext}
         {...props}
