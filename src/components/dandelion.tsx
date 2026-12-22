@@ -35,11 +35,7 @@ void main() {
   color = vec4(c * realA + inkC * inkA * (1. - realA), alpha);
 }`;
 
-async function createMorph(canvas: HTMLCanvasElement) {
-  // Images first: a second mount shares the context and would switch programs during the wait
-  const images = await Promise.all(
-    ["/images/dandelion-ink.webp", "/images/dandelion-real.jpg"].map(loadImage)
-  );
+function createMorph(canvas: HTMLCanvasElement, images: HTMLImageElement[]) {
   const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
   const uniform = gl && fullCanvasShader(gl, FRAGMENT);
   if (!gl || !uniform) return null;
@@ -73,10 +69,11 @@ const Dandelion = ({ panelId, className }: { panelId: string; className?: string
     let draw: ((progress: number) => void) | null = null;
     let cancelled = false;
 
-    createMorph(canvas)
-      .then((fn) => {
+    Promise.all(["/images/dandelion-ink.webp", "/images/dandelion-real.jpg"].map(loadImage))
+      .then((images) => {
+        // A discarded mount must not touch the context, which the next one shares
         if (cancelled) return;
-        draw = fn;
+        draw = createMorph(canvas, images);
         draw?.(morph.t);
       })
       .catch((error) => console.error("No se ha podido cargar el diente de león:", error));
