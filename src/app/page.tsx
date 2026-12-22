@@ -6,6 +6,7 @@ import { Toaster } from "react-hot-toast";
 
 // COMPONENTS
 import { throwConfetti } from "@/lib/confetti";
+import "@/lib/signature";
 import Bus from "../components/bus";
 import Carousel from "../components/carousel";
 import Contact, { RSVP_CLOSED } from "../components/form";
@@ -222,7 +223,6 @@ export default function Page() {
             title="Playlist de la boda en Spotify"
             src="https://open.spotify.com/embed/playlist/3h5PyVNSerLzbi3z6YUeMW?utm_source=generator&theme=0"
             className="h-[352px] w-full rounded-xl"
-            allowFullScreen
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
             loading="lazy"
           ></iframe>
