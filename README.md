@@ -6,10 +6,19 @@ Welcome to the official website for the wedding of Javier and Esther. This platf
 
 This website is built using modern web technologies to ensure a seamless and responsive user experience:
 
-- **Vite**: A fast build tool and development server for modern web projects.
+- **Next.js**: A React framework (App Router) for production web applications.
 - **React**: A JavaScript library for building user interfaces.
 - **Tailwind CSS**: A utility-first CSS framework for rapid UI development.
 - **Shadcn**: A component library for building accessible and customizable UI components.
+
+## Development
+
+```bash
+pnpm install
+pnpm dev
+```
+
+The RSVP form needs `NEXT_PUBLIC_SERVICE_ID`, `NEXT_PUBLIC_TEMPLATE_ID` and `NEXT_PUBLIC_USER_ID` (EmailJS) in `.env.local`.
 
 ## About the Developer
 

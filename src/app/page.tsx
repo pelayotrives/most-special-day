@@ -1,4 +1,7 @@
+"use client";
+
 // LIBRARIES
+import AOS from "aos";
 import { useState, useEffect } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -19,25 +22,33 @@ import {
 } from "lucide-react";
 
 // COMPONENTS
-import Accordion from "./components/accordion";
-import BusImage from "/images/bus.png";
-import Button from "./components/button";
-import Card from "./components/card";
-import CardsData from "./utils/cards-data.json";
-import Carousel from "./components/carousel";
-import Contact from "./components/form";
-import DandelionImage from "/images/dandelion.png";
-import Footer from "./components/footer";
-import Header from "./components/header";
-import Hero from "./components/hero";
-import Modal from "./components/modal";
-import Timer from "./components/countdown";
-import Title from "./components/title";
+import Accordion from "../components/accordion";
+import Button from "../components/button";
+import Card from "../components/card";
+import CardsData from "../utils/cards-data.json";
+import Carousel from "../components/carousel";
+import Contact from "../components/form";
+import Footer from "../components/footer";
+import Header from "../components/header";
+import Hero from "../components/hero";
+import Modal from "../components/modal";
+import Timer from "../components/countdown";
+import Title from "../components/title";
 
 gsap.registerPlugin(ScrollTrigger);
 
-function App() {
+export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+
+  useEffect(() => {
+    AOS.init({
+      duration: 1000,
+      easing: "ease-out-cubic",
+      offset: 250,
+      delay: 150,
+      once: true,
+    });
+  }, []);
 
   useEffect(() => {
     const mm = gsap.matchMedia();
@@ -272,7 +283,7 @@ function App() {
           <img
             width={200}
             className="dandelion-image mx-auto"
-            src={DandelionImage}
+            src="/images/dandelion.png"
             alt="Dandelion"
           />
         </section>
@@ -445,7 +456,7 @@ function App() {
           </div>
           {/* BUS IMAGE */}
           <section className="w-[600px]" data-aos-delay={calculateDelay(3)}>
-            <img width={1200} className="bus-image" src={BusImage} alt="Bus" />
+            <img width={1200} className="bus-image" src="/images/bus.png" alt="Bus" />
           </section>
         </section>
         {/* SECTION 3 */}
@@ -659,5 +670,3 @@ function App() {
     </main>
   );
 }
-
-export default App;

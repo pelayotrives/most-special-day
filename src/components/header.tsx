@@ -4,7 +4,6 @@ import { Menu, X } from "lucide-react";
 
 // COMPONENTS
 import HeaderData from "../utils/header-data.json";
-import Logo from "/logos/main-logo.svg";
 
 const Header = () => {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -16,7 +15,7 @@ const Header = () => {
   return (
     <header className="absolute top-0 left-0 w-full z-50 p-5">
       <div className="mx-auto flex justify-between items-center">
-        <img src={Logo} alt="Logo" className="h-8" />
+        <img src="/logos/main-logo.svg" alt="Logo" className="h-8" />
         <nav>
           <div className="md:hidden flex items-center">
             <button onClick={toggleMenu} className="text-white z-50 relative">

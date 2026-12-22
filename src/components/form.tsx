@@ -45,10 +45,10 @@ export default function Contact() {
     const transformedData = transformData(data);
     emailjs
       .send(
-        import.meta.env.VITE_SERVICE_ID,
-        import.meta.env.VITE_TEMPLATE_ID,
+        process.env.NEXT_PUBLIC_SERVICE_ID!,
+        process.env.NEXT_PUBLIC_TEMPLATE_ID!,
         transformedData,
-        import.meta.env.VITE_USER_ID
+        process.env.NEXT_PUBLIC_USER_ID!
       )
       .then((result) => {
         console.log("Correo enviado:", result.text);

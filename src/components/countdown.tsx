@@ -6,10 +6,11 @@ const Timer = () => {
   const targetDate = new Date("2025-07-12T00:00:00");
 
   const isMediumScreen = () => window.innerWidth >= 768;
-  const [showSeconds, setShowSeconds] = useState(isMediumScreen());
+  const [showSeconds, setShowSeconds] = useState(false);
 
   useEffect(() => {
     const handleResize = () => setShowSeconds(isMediumScreen());
+    handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);

@@ -2,7 +2,6 @@
 import { ChevronDown } from "lucide-react";
 
 // COMPONENTS
-import HeroImage from "/images/hero-1.jpg";
 import AudioButton from "./audio";
 
 const Hero = () => {
@@ -11,7 +10,7 @@ const Hero = () => {
       {/* IMAGE */}
       <div
         className="absolute inset-0 w-full h-full bg-no-repeat special2:bg-center bg-[-350px] bg-cover"
-        style={{ backgroundImage: `url(${HeroImage})` }}
+        style={{ backgroundImage: "url(/images/hero-1.jpg)" }}
       ></div>
       {/* TEXT */}
       <div className="relative z-10 flex flex-col items-center justify-center h-full text-center text-white px-4">

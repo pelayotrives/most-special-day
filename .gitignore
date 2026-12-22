@@ -20,6 +20,9 @@ notes/
 .pnp.js
 
 # Output directories
+.next/
+next-env.d.ts
+*.tsbuildinfo
 dist/
 dist-ssr/
 build/
@@ -44,10 +47,6 @@ Thumbs.db
 .env
 .env.*
 !.env.example
-
-# Vite-specific
-# Exclude temporary Vite config files generated during build
-vite.config.ts.timestamp-*
 
 # CSS Cache and tools
 *.css.map

@@ -5,9 +5,11 @@ import { Volume2 } from "lucide-react";
 
 const AudioButton = () => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const audioRef = useRef(new Audio("/audio/mighty_oaks_the_great_northwest.mp3"));
+  const audioRef = useRef<HTMLAudioElement>(null);
 
   const togglePlay = () => {
+    // Audio no existe en el servidor: se crea en el primer clic
+    audioRef.current ??= new Audio("/audio/mighty_oaks_the_great_northwest.mp3");
     if (isPlaying) {
       audioRef.current.pause();
       toast.success("¡Audio pausado!");
