@@ -2,8 +2,15 @@ import { ArrowUp, Infinity as InfinityIcon, Mail } from "lucide-react";
 import HeaderData from "../utils/header-data.json";
 
 const Footer = ({ onInvitation }: { onInvitation: () => void }) => (
-  <footer className="bg-foreground text-background">
-    <div className="shell pb-8 pt-16 lg:pt-24">
+  <footer className="relative overflow-hidden bg-foreground text-background">
+    {/* Real map of the surroundings, with the sanctuary in the middle */}
+    <img
+      src="/images/brana-map.svg"
+      alt=""
+      loading="lazy"
+      className="absolute inset-0 size-full object-cover opacity-65 [mask-image:radial-gradient(closest-side,#000_40%,transparent)]"
+    />
+    <div className="shell relative pb-8 pt-16 lg:pt-24">
       <div className="grid gap-12 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-24">
         <div>
           <p className="font-display text-5xl leading-none tracking-tight lg:text-7xl lg:leading-none">
