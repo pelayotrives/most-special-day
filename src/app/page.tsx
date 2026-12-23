@@ -2,7 +2,7 @@
 
 // LIBRARIES
 import { useCallback, useEffect, useState } from "react";
-import { Toaster } from "react-hot-toast";
+import { Toaster } from "@/components/ui/sonner";
 
 // COMPONENTS
 import "@/lib/signature";
@@ -47,7 +47,7 @@ export default function Page() {
 
   return (
     <>
-      <Toaster position="top-right" toastOptions={{ className: "text-sm" }} />
+      <Toaster position="top-right" containerAriaLabel="Notificaciones" />
       <Header />
       <main>
         <Hero onTourEnd={openModal} />

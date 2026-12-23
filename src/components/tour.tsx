@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Pause, Play, Square } from "lucide-react";
+import { Gauge, Pause, Play, Square } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MOTION_OK } from "@/lib/scroll";
 
@@ -10,6 +10,8 @@ const SPEED = 0.22;
 const REST = 2000;
 // Time each carousel slide stays on screen, in ms
 const SLIDE = 1600;
+// Each tap on the speed button moves on to the next one, and the last goes back to normal
+const RATES = [1, 1.25, 1.5, 2];
 
 /** Section whose end comes next and the pixels left to reach it, if any. */
 const nextSectionEnd = () => {
@@ -28,9 +30,17 @@ const nextSectionEnd = () => {
 const Tour = ({ onEnd }: { onEnd: () => void }) => {
   const [state, setState] = useState<"idle" | "playing" | "paused" | "leaving">("idle");
   const playing = state === "playing";
+  const [rate, setRate] = useState(RATES[0]);
+  // Read on every frame, so that changing it does not restart the step in progress
+  const pace = useRef(rate);
   const dock = useRef<HTMLDivElement>(null);
   // Carousel being shown; kept in a ref so that pausing does not lose the remaining slides
   const carousel = useRef<{ next: HTMLButtonElement; slides: number; at: number } | null>(null);
+
+  const changeRate = (next: number) => {
+    pace.current = next;
+    setRate(next);
+  };
 
   useEffect(() => {
     if (!playing) return;
@@ -43,7 +53,8 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
 
     let frame = requestAnimationFrame(function step(now) {
       // Capped at 50 ms so that coming back from another tab does not cause a jump
-      const distance = (Math.min(now - last, 50) / 1000) * window.innerHeight * SPEED;
+      const distance =
+        (Math.min(now - last, 50) / 1000) * window.innerHeight * SPEED * pace.current;
       last = now;
 
       if (now >= restUntil && carousel.current) {
@@ -51,14 +62,14 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
         if (slides > 0 && !next.disabled) {
           next.click();
           carousel.current.slides--;
-          restUntil = now + SLIDE;
+          restUntil = now + SLIDE / pace.current;
         } else carousel.current = null;
       } else if (now >= restUntil) {
         const section = nextSectionEnd();
         // 2 px margin: 1 that nextSectionEnd already skips and 1 from scroll rounding
         if (section && section.left <= distance + 2) {
           y = window.scrollY + section.left;
-          restUntil = now + REST;
+          restUntil = now + REST / pace.current;
           const next = section.panel.querySelector<HTMLButtonElement>("[data-carousel-next]");
           const slides =
             section.panel.querySelectorAll('[aria-roledescription="slide"]').length - 1;
@@ -116,7 +127,10 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
         data-tour
         variant="outline"
         className="h-11 rounded-full border-foreground"
-        onClick={() => setState("playing")}
+        onClick={() => {
+          changeRate(RATES[0]);
+          setState("playing");
+        }}
       >
         <Play aria-hidden />
         Guíame solo
@@ -138,6 +152,14 @@ const Tour = ({ onEnd }: { onEnd: () => void }) => {
             >
               {state === "paused" ? <Play aria-hidden /> : <Pause aria-hidden />}
               {state === "paused" ? "Proseguir" : "Pausar"}
+            </Button>
+            <Button
+              aria-label={`Velocidad ${rate.toLocaleString("es")}×`}
+              className="w-16 rounded-full px-0 tabular-nums ring-offset-primary hover:bg-background/15"
+              onClick={() => changeRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length])}
+            >
+              <Gauge aria-hidden />
+              {rate.toLocaleString("es")}×
             </Button>
             <Button
               className="rounded-full pl-2.5 pr-4 ring-offset-primary hover:bg-background/15"

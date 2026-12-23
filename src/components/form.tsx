@@ -1,6 +1,6 @@
 import emailjs from "@emailjs/browser";
 import { useForm, type FieldError, type SubmitHandler } from "react-hook-form";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { CalendarX2, SendHorizontal } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";

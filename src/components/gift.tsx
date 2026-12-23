@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { SplitText } from "gsap/SplitText";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Copy, HeartHandshake } from "lucide-react";
 import {
   Accordion,

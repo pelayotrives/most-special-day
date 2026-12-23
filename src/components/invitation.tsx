@@ -1,9 +1,9 @@
 import { useLayoutEffect, useRef } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { gsap } from "gsap";
-import { FileDown, X } from "lucide-react";
+import { FileDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogClose, DialogPortal, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogX, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { throwConfetti } from "@/lib/confetti";
 import { MOTION_OK } from "@/lib/scroll";
 import Farewell from "../utils/farewell-strokes.json";
@@ -384,10 +384,8 @@ const Invitation = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
         >
           <DialogTitle className="sr-only">Invitación de boda</DialogTitle>
           <Scene />
-          <DialogClose className="absolute right-4 top-4 rounded-full bg-background p-2 text-foreground transition-colors hover:bg-ochre-light focus:outline-none focus-visible:ring-2 focus-visible:ring-ochre">
-            <X className="size-4" aria-hidden />
-            <span className="sr-only">Cerrar</span>
-          </DialogClose>
+          {/* Inverts what is behind: white on the night, ink on the paper */}
+          <DialogX className="right-4 top-4 text-white mix-blend-difference sm:right-6 sm:top-6" />
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>

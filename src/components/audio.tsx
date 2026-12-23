@@ -1,6 +1,6 @@
 // LIBRARIES
 import { useState, useRef } from "react";
-import toast from "react-hot-toast";
+import { toast } from "sonner";
 import { Pause, Volume2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 

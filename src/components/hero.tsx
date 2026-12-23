@@ -115,7 +115,7 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
             role="img"
             aria-label="¡Gracias por haberlo hecho posible!"
             penClassName="motion-safe:opacity-0"
-            className="absolute inset-x-0 bottom-[5%] mx-auto w-11/12 max-w-3xl text-white"
+            className="absolute inset-x-0 bottom-[5%] mx-auto w-3/4 max-w-lg text-white"
           />
           <div className="frame absolute inset-0 border-white motion-reduce:border-[6px] lg:motion-reduce:border-[11px]" />
         </figure>
