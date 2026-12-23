@@ -5,14 +5,6 @@ const PAPER = "#f6f1e7";
 const PENCIL = "#4a3a30";
 // Part of the photo (500 x 333, plus a margin) that the drawing takes up
 const VIEW = { x: -20, y: -15, width: 540, height: 390 };
-// Strokes of brana-strokes.json that trace this same photo: the church and, last, the couple
-const CHURCH = [227, 357];
-const COUPLE = 2457;
-// What stays unpainted (the bride and the face of the groom) and his suit, in the units of those strokes
-const BARE =
-  "M817 724L825 717L833 724L833 741L817 741ZM772 730L775 721L782 719L788 721L791 731L792 746L797 760L803 785L806 792L799 795L799 808L812 851L791 856L750 853L761 814L765 773L768 746Z";
-const SUIT =
-  "M817 741L833 741L840 745L846 769L841 794L837 795L836 855L816 857L814 795L803 792L806 770L810 746Z";
 // Share of the progress spent on the pencil drawing
 const DRAWING = 0.4;
 
@@ -40,7 +32,7 @@ void main() {
 
 // Three transparent washes over white paper, from light to dark. Units are pixels of the photo.
 const WASHES = `
-uniform sampler2D patches, couple;
+uniform sampler2D patches, people;
 uniform vec2 size;
 uniform vec4 box;
 uniform float ratio, t;
@@ -115,13 +107,23 @@ void main() {
     absorbed += (pigment(wide, p) * .75 + .1) * second.x * second.y * flow * mix(1., bloom, .7);
     absorbed += (pigment(near, p) * .5 + vec3(.62, .56, .46)) * third.x * third.y * (.6 + .5 * flow);
 
-    // The bride is bare paper; the groom, a single dark wash
-    vec2 pair = texture(couple, (px - box.xy) / box.zw).rg;
-    absorbed *= 1. - max(pair.r, pair.g);
-    float ground = .42 - abs(p.y - 341.) / 40. - abs(p.x - 258.) / 400. + (noise(vec2(p.x * .018, p.y * .2)) - .5) * .8;
+    // Trodden ground
+    float ground = .42 - abs(p.y - 354.) / 40. - abs(p.x - 260.) / 420. + (noise(vec2(p.x * .018, p.y * .2)) - .5) * .8;
     vec2 floor_ = wash(ground, .015, .5, .35, p, 3.);
-    absorbed += vec3(.2, .24, .4) * floor_.x * floor_.y * flow * (1. - max(pair.r, pair.g));
-    absorbed += vec3(.78, .7, .5) * pair.g * (.65 + .5 * noise(p * .25)) * smoothstep(.62, .72, t);
+    absorbed += vec3(.2, .24, .4) * floor_.x * floor_.y * flow;
+
+    // The people keep the paper clean and get their own colours, a little off the pencil lines
+    vec2 at = (px - box.xy) / box.zw + (vec2(noise(p * .35), noise(p * .35 + 9.)) - .5) * .0032;
+    vec4 cloth = texture(people, at);
+    absorbed *= 1. - cloth.a;
+    if (cloth.a > .01) {
+      vec3 tint = -log(clamp(cloth.rgb / cloth.a, .1, 1.));
+      float rim = clamp((cloth.a - textureLod(people, at, 3.).a) * 1.6, 0., 1.);
+      // Diluted where the light falls, loaded in the folds
+      float load = .42 + .95 * smoothstep(.25, .75, fbm(p * .11 + 40.)) + rim * .5;
+      float wet = smoothstep(0., .08, (t - .52) / .3 - fbm(p * .05 + 60.) * .5 - abs(p.x - 260.) / 400.);
+      absorbed += (tint * load + vec3(.05, .045, .02) * smoothstep(.45, .7, fbm(p * .07))) * cloth.a * wet;
+    }
 
     // Drops shaken off the brush
     vec2 cell = floor(p / 27.), spot = (cell + .2 + .6 * vec2(hash(cell), hash(cell + 4.))) * 27.;
@@ -138,22 +140,15 @@ void main() {
 }`;
 
 type Stroke = { path: Path2D; w: number; o: number };
+type Fill = { d: string; c: string };
 
-/** Maps the units of the strokes to a canvas that shows VIEW. */
+/** Maps the pixels of the photo to a canvas that shows VIEW. */
 const strokeSpace = (context: CanvasRenderingContext2D) => {
   const scale = context.canvas.width / VIEW.width;
-  const unit = scale / 1.65;
-  context.setTransform(
-    unit,
-    0,
-    0,
-    unit,
-    (260 - VIEW.x) * scale - 800 * unit,
-    (328 - VIEW.y) * scale - 800 * unit
-  );
+  context.setTransform(scale, 0, 0, scale, -VIEW.x * scale, -VIEW.y * scale);
 };
 
-const createWashes = (canvas: HTMLCanvasElement, photo: HTMLImageElement) => {
+const createWashes = (canvas: HTMLCanvasElement, photo: HTMLImageElement, people: Fill[]) => {
   const gl = canvas.getContext("webgl2", { preserveDrawingBuffer: true });
   if (!gl) return null;
 
@@ -185,22 +180,24 @@ const createWashes = (canvas: HTMLCanvasElement, photo: HTMLImageElement) => {
   gl.generateMipmap(gl.TEXTURE_2D);
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 
-  const mask = document.createElement("canvas");
-  mask.width = VIEW.width * 2;
-  mask.height = VIEW.height * 2;
-  const context = mask.getContext("2d")!;
-  context.fillRect(0, 0, mask.width, mask.height);
+  const figures = document.createElement("canvas");
+  figures.width = VIEW.width * 4;
+  figures.height = VIEW.height * 4;
+  const context = figures.getContext("2d")!;
   strokeSpace(context);
-  context.fillStyle = "#f00";
-  context.fill(new Path2D(BARE));
-  context.fillStyle = "#0f0";
-  context.fill(new Path2D(SUIT));
-  texture(2, mask);
+  for (const { d, c } of people) {
+    context.fillStyle = c;
+    context.fill(new Path2D(d));
+  }
+  gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+  texture(2, figures);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
 
   const uniform = fullCanvasShader(gl, WASHES);
   if (!uniform) return null;
   gl.uniform1i(uniform("patches"), 1);
-  gl.uniform1i(uniform("couple"), 2);
+  gl.uniform1i(uniform("people"), 2);
   const [size, box, ratio, t] = ["size", "box", "ratio", "t"].map(uniform);
   return (progress: number, view: HTMLElement) => {
     const scale = canvas.width / canvas.clientWidth;
@@ -222,7 +219,7 @@ const createWashes = (canvas: HTMLCanvasElement, photo: HTMLImageElement) => {
 export type Paint = (progress: number) => void;
 
 /**
- * Sheet of paper on which the sanctuary of La Braña is drawn and painted live, above `children`.
+ * Sheet of paper on which the wedding at La Braña is drawn and painted live, above `children`.
  * `ref` receives how to paint it from 0 to 1; at 0 it is transparent.
  */
 const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactNode }) => {
@@ -256,10 +253,11 @@ const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactN
       strokeSpace(context);
       context.strokeStyle = PENCIL;
       context.lineCap = "round";
+      context.lineJoin = "round";
       for (; drawn < until; drawn++) {
         const { path, w, o } = strokes[drawn];
-        context.lineWidth = w * 0.7;
-        context.globalAlpha = o * 0.8;
+        context.lineWidth = w;
+        context.globalAlpha = o * 0.85;
         context.stroke(path);
       }
     };
@@ -268,15 +266,11 @@ const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactN
       redraw();
     };
 
-    Promise.all([loadImage("/images/sanctuary.webp"), import("../utils/brana-strokes.json")])
+    Promise.all([loadImage("/images/sanctuary.webp"), import("../utils/farewell-scene.json")])
       .then(([photo, { default: data }]) => {
         if (cancelled) return;
-        washes = createWashes(canvas, photo);
-        strokes = [
-          ...data.slice(CHURCH[0], CHURCH[1]),
-          // The faint ones are white chalk shading, which would dirty the dress
-          ...data.slice(COUPLE).filter(({ o }) => o > 0.65),
-        ].map(({ d, w, o }) => ({ path: new Path2D(d), w, o }));
+        washes = createWashes(canvas, photo, data.fills);
+        strokes = data.strokes.map(({ d, w, o }) => ({ path: new Path2D(d), w, o }));
         redraw();
       })
       .catch((error) => console.error("The watercolour could not be loaded:", error));
@@ -307,7 +301,7 @@ const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactN
         <canvas
           ref={pencil}
           aria-hidden
-          className="aspect-[540/390] w-[min(62vw,92dvh)] shrink-0 mix-blend-multiply portrait:w-[min(98vw,76dvh)]"
+          className="aspect-[540/390] w-[min(74vw,108dvh)] shrink-0 mix-blend-multiply portrait:w-[min(92vw,90dvh)]"
         />
         {children}
       </div>

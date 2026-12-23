@@ -7,10 +7,8 @@ import { Dialog, DialogClose, DialogPortal, DialogTitle } from "@/components/ui/
 import { throwConfetti } from "@/lib/confetti";
 import { MOTION_OK } from "@/lib/scroll";
 import Farewell from "../utils/farewell-strokes.json";
-import Rings from "../utils/rings-strokes.json";
 import Handwriting, { PEN_STEPS } from "./handwriting";
 import ShootingStars from "./shooting-stars";
-import { Charcoal, STEPS } from "./sketch";
 import Watercolor, { type Paint } from "./watercolor";
 
 // The card is --w wide and the envelope 70% of it, both centred with the proportions of the PDF
@@ -217,17 +215,6 @@ const Scene = () => {
               wash,
               { t: 1, duration: 9, ease: "none", onUpdate: () => painting(wash.t) },
               "melt+=0.2"
-            )
-            .fromTo(
-              ".rings path",
-              { strokeDasharray: STEPS, strokeDashoffset: STEPS },
-              {
-                strokeDashoffset: 0,
-                duration: 0.5,
-                ease: "power1.inOut",
-                stagger: { amount: 2.4 },
-              },
-              "melt+=5.6"
             );
         });
     });
@@ -260,28 +247,16 @@ const Scene = () => {
             {/* One line on wide screens and two on tall ones */}
             <div
               aria-hidden
-              className="words flex items-center [filter:url(#ink)] portrait:flex-col [&_svg]:h-[min(6vw,10dvh)] [&_svg]:overflow-visible portrait:[&_svg]:h-[min(16vw,9dvh)]"
+              className="words flex items-center [filter:url(#ink)] portrait:flex-col [&_svg]:h-[min(3.9vw,6.6dvh)] [&_svg]:overflow-visible portrait:[&_svg]:h-[min(11.5vw,6.5dvh)]"
             >
               <Handwriting writing={Farewell.start} />
               <Handwriting writing={Farewell.end} />
             </div>
-            <div aria-hidden className="mt-[1.5dvh] flex items-center gap-[1.5em]">
-              <Handwriting
-                writing={Farewell.date}
-                className="h-[min(3.6vw,6dvh)] overflow-visible [filter:url(#ink)] portrait:h-[min(9vw,5dvh)]"
-              />
-              <svg
-                viewBox="25 5 155 110"
-                className="rings h-[max(3.5rem,9dvh)] overflow-visible fill-none stroke-current"
-              >
-                <Charcoal id="charcoal-rings" />
-                <g filter="url(#charcoal-rings)">
-                  {Rings.map(({ d, w, o }, i) => (
-                    <path key={i} d={d} strokeWidth={w * 1.5} opacity={o} pathLength={STEPS} />
-                  ))}
-                </g>
-              </svg>
-            </div>
+            <Handwriting
+              aria-hidden
+              writing={Farewell.date}
+              className="mt-[1dvh] h-[min(2.1vw,3.6dvh)] overflow-visible [filter:url(#ink)] portrait:h-[min(6vw,3.4dvh)]"
+            />
           </div>
         </Watercolor>
         <div className="mail absolute inset-0">

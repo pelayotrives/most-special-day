@@ -8,12 +8,12 @@ gsap.registerPlugin(ScrollTrigger);
 // Same width at which Section puts the title beside the content
 const WIDE = "(min-width: 1024px)";
 // GSAP rounds strokeDashoffset to integers, hence the large length
-export const STEPS = 10000;
+const STEPS = 10000;
 
 type Stroke = { d: string; w: number; o: number };
 
 /** Shaky edges, then paper grain showing through the stroke. */
-export const Charcoal = ({ id }: { id: string }) => (
+const Charcoal = ({ id }: { id: string }) => (
   <filter id={id} x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
     <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" result="wobble" />
     <feDisplacementMap
