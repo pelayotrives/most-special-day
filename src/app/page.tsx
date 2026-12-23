@@ -5,8 +5,8 @@ import { useCallback, useEffect, useState } from "react";
 import { Toaster } from "react-hot-toast";
 
 // COMPONENTS
-import { throwConfetti } from "@/lib/confetti";
 import "@/lib/signature";
+import BranaSketch from "../components/brana-sketch";
 import Bus from "../components/bus";
 import Carousel from "../components/carousel";
 import Contact, { RSVP_CLOSED } from "../components/form";
@@ -15,6 +15,7 @@ import Footer from "../components/footer";
 import Gift from "../components/gift";
 import Header from "../components/header";
 import Hero from "../components/hero";
+import Invitation from "../components/invitation";
 import LinkButton from "../components/link-button";
 import Map from "../components/map";
 import Modal from "../components/modal";
@@ -27,6 +28,8 @@ import ShootingStars from "../components/shooting-stars";
 
 export default function Page() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isInvitationOpen, setIsInvitationOpen] = useState(false);
+  const showInvitation = () => setIsInvitationOpen(true);
   const openModal = useCallback(() => setIsModalOpen(true), []);
 
   useEffect(() => {
@@ -48,7 +51,16 @@ export default function Page() {
       <Header />
       <main>
         <Hero onTourEnd={openModal} />
-        <Panel id="tempus" hold="h-[170svh]" className="flex overflow-hidden bg-ochre">
+        <Panel
+          id="tempus"
+          hold="h-[170svh]"
+          className="flex overflow-hidden bg-ochre motion-reduce:relative"
+        >
+          {/* Fainter behind the text, which on wide screens sits over the drawing */}
+          <BranaSketch
+            panelId="tempus"
+            className="opacity-25 lg:[mask-image:linear-gradient(to_right,rgb(0_0_0/0.35)_34%,#000_48%)]"
+          />
           <ShootingStars className="night hidden" />
           <div className="shell relative flex flex-1 pt-16 lg:items-center lg:pt-0">
             <div className="relative z-10 space-y-6">
@@ -261,7 +273,7 @@ export default function Page() {
         isOpen={isModalOpen}
         onClose={() => {
           setIsModalOpen(false);
-          throwConfetti();
+          showInvitation();
         }}
         title="¿Te unes al reto runner?"
         description="Por supuesto, no podía faltar un poco de running antes del enlace. Acompáñanos en este reto y ¡corre por La Braña!"
@@ -277,7 +289,8 @@ export default function Page() {
         ]}
         buttonText="Inscríbete"
       />
-      <Footer />
+      <Invitation isOpen={isInvitationOpen} onClose={() => setIsInvitationOpen(false)} />
+      <Footer onInvitation={showInvitation} />
       <ProgressBar />
     </>
   );

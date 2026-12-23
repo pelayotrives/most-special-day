@@ -1,7 +1,7 @@
-import { ArrowUp, Infinity as InfinityIcon } from "lucide-react";
+import { ArrowUp, Infinity as InfinityIcon, Mail } from "lucide-react";
 import HeaderData from "../utils/header-data.json";
 
-const Footer = () => (
+const Footer = ({ onInvitation }: { onInvitation: () => void }) => (
   <footer className="bg-foreground text-background">
     <div className="shell pb-8 pt-16 lg:pt-24">
       <div className="grid gap-12 lg:grid-cols-[1fr_auto] lg:items-end lg:gap-24">
@@ -27,11 +27,21 @@ const Footer = () => (
         </nav>
       </div>
       <div className="mt-16 flex items-center justify-between gap-6 border-t border-background/20 pt-6 text-sm">
-        <p>La Braña, Asturias</p>
-        <a href="#inicio" className="link-hover inline-flex items-center gap-2">
-          Volver arriba
-          <ArrowUp aria-hidden className="size-4 text-ochre" />
-        </a>
+        <p className="whitespace-nowrap">La Braña, Asturias</p>
+        <div className="flex flex-wrap justify-end gap-x-6 gap-y-3">
+          <button
+            type="button"
+            onClick={onInvitation}
+            className="link-hover inline-flex items-center gap-2 max-[426px]:p-2"
+          >
+            <span className="max-[426px]:sr-only">Invitación</span>
+            <Mail aria-hidden className="size-4 text-ochre max-[426px]:size-5" />
+          </button>
+          <a href="#inicio" className="link-hover inline-flex items-center gap-2 max-[426px]:p-2">
+            <span className="max-[426px]:sr-only">Volver arriba</span>
+            <ArrowUp aria-hidden className="size-4 text-ochre max-[426px]:size-5" />
+          </a>
+        </div>
       </div>
     </div>
   </footer>

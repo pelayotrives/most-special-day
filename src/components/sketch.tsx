@@ -8,9 +8,39 @@ gsap.registerPlugin(ScrollTrigger);
 // Same width at which Section puts the title beside the content
 const WIDE = "(min-width: 1024px)";
 // GSAP rounds strokeDashoffset to integers, hence the large length
-const STEPS = 10000;
+export const STEPS = 10000;
 
 type Stroke = { d: string; w: number; o: number };
+
+/** Shaky edges, then paper grain showing through the stroke. */
+export const Charcoal = ({ id }: { id: string }) => (
+  <filter id={id} x="-5%" y="-5%" width="110%" height="110%" colorInterpolationFilters="sRGB">
+    <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" result="wobble" />
+    <feDisplacementMap
+      in="SourceGraphic"
+      in2="wobble"
+      scale="6"
+      xChannelSelector="R"
+      yChannelSelector="G"
+      result="line"
+    />
+    <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" result="paper" />
+    <feDisplacementMap
+      in="line"
+      in2="paper"
+      scale="2.6"
+      xChannelSelector="G"
+      yChannelSelector="R"
+      result="rough"
+    />
+    <feColorMatrix
+      in="paper"
+      values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5.5 0 0 0 -2.05"
+      result="grain"
+    />
+    <feComposite in="rough" in2="grain" operator="in" />
+  </filter>
+);
 
 /** Charcoal drawing of what the section `id` is about, sketched stroke by stroke on arrival. */
 const Sketch = ({ id }: { id: string }) => {
@@ -58,40 +88,7 @@ const Sketch = ({ id }: { id: string }) => {
       viewBox="0 0 240 260"
       className="mt-8 hidden w-full overflow-visible fill-none stroke-current opacity-85 lg:block"
     >
-      {/* Shaky edges, then paper grain showing through the stroke */}
-      <filter
-        id={`charcoal-${id}`}
-        x="-5%"
-        y="-5%"
-        width="110%"
-        height="110%"
-        colorInterpolationFilters="sRGB"
-      >
-        <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="2" result="wobble" />
-        <feDisplacementMap
-          in="SourceGraphic"
-          in2="wobble"
-          scale="6"
-          xChannelSelector="R"
-          yChannelSelector="G"
-          result="line"
-        />
-        <feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="3" result="paper" />
-        <feDisplacementMap
-          in="line"
-          in2="paper"
-          scale="2.6"
-          xChannelSelector="G"
-          yChannelSelector="R"
-          result="rough"
-        />
-        <feColorMatrix
-          in="paper"
-          values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  5.5 0 0 0 -2.05"
-          result="grain"
-        />
-        <feComposite in="rough" in2="grain" operator="in" />
-      </filter>
+      <Charcoal id={`charcoal-${id}`} />
       <g filter={`url(#charcoal-${id})`}>
         {strokes.map(({ d, w, o }, i) => (
           <path key={i} d={d} strokeWidth={w} opacity={o} pathLength={STEPS} />

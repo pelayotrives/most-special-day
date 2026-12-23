@@ -12,7 +12,7 @@ export const throwConfetti = () => {
 
   const layer = document.createElement("div");
   layer.ariaHidden = "true";
-  layer.className = "pointer-events-none fixed inset-0 z-50 overflow-hidden";
+  layer.className = "pointer-events-none fixed inset-0 z-[10000] overflow-hidden";
   const pieces = Array.from({ length: 140 }, (_, i) => {
     const piece = document.createElement("i");
     piece.className = "absolute left-1/2 top-[45%] shadow-sm";
