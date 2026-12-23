@@ -27,15 +27,13 @@ import Section from "../components/section";
 import ShootingStars from "../components/shooting-stars";
 
 export default function Page() {
-  const [isModalOpen, setIsModalOpen] = useState(false);
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
-  const showInvitation = () => setIsInvitationOpen(true);
-  const openModal = useCallback(() => setIsModalOpen(true), []);
+  const showInvitation = useCallback(() => setIsInvitationOpen(true), []);
 
   useEffect(() => {
     const handleScroll = () => {
       if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 1) {
-        setIsModalOpen(true);
+        showInvitation();
         window.removeEventListener("scroll", handleScroll);
       }
     };
@@ -43,14 +41,14 @@ export default function Page() {
     window.addEventListener("scroll", handleScroll);
 
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [showInvitation]);
 
   return (
     <>
       <Toaster position="top-right" containerAriaLabel="Notificaciones" />
       <Header />
       <main>
-        <Hero onTourEnd={openModal} />
+        <Hero onTourEnd={showInvitation} />
         <Panel
           id="tempus"
           hold="h-[170svh]"
@@ -100,6 +98,29 @@ export default function Page() {
           </div>
           <Schedule
             items={[
+              {
+                time: "Viernes, 17:00",
+                title: "Reto runner hasta La Braña",
+                detail: "12 km y 370 m de desnivel, con salida desde La Caridad",
+                action: (
+                  <Modal
+                    trigger="¿Te apuntas al reto?"
+                    title="¿Te unes al reto runner?"
+                    description="Por supuesto, no podía faltar un poco de running antes del enlace. Acompáñanos en este reto y ¡corre por La Braña!"
+                    image="/images/running-challenge.jpg"
+                    notice={{
+                      title: "La carrera ya se ha celebrado",
+                      text: "Las inscripciones están cerradas. ¡Gracias a todos los que corristeis con nosotros!",
+                    }}
+                    items={[
+                      "Viernes 11 de Julio a las 17:00 horas",
+                      "12 km y 370 m de desnivel",
+                      "Salida desde La Caridad y meta en la Iglesia de Nuestra Señora de La Braña",
+                    ]}
+                    buttonText="Inscríbete"
+                  />
+                ),
+              },
               {
                 time: "Viernes, 20:30",
                 title: "Espicha en La Villa (Navia)",
@@ -268,27 +289,6 @@ export default function Page() {
           <Contact />
         </Section>
       </main>
-      {/* MODAL */}
-      <Modal
-        isOpen={isModalOpen}
-        onClose={() => {
-          setIsModalOpen(false);
-          showInvitation();
-        }}
-        title="¿Te unes al reto runner?"
-        description="Por supuesto, no podía faltar un poco de running antes del enlace. Acompáñanos en este reto y ¡corre por La Braña!"
-        image="/images/running-challenge.jpg"
-        notice={{
-          title: "La carrera ya se ha celebrado",
-          text: "Las inscripciones están cerradas. ¡Gracias a todos los que corristeis con nosotros!",
-        }}
-        items={[
-          "Viernes 11 de Julio a las 17:00 horas",
-          "12 km y 370 m de desnivel",
-          "Salida desde La Caridad y meta en la Iglesia de Nuestra Señora de La Braña",
-        ]}
-        buttonText="Inscríbete"
-      />
       <Invitation isOpen={isInvitationOpen} onClose={() => setIsInvitationOpen(false)} />
       <Footer onInvitation={showInvitation} />
       <ProgressBar />

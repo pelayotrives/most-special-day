@@ -1,11 +1,16 @@
 import { CalendarX2 } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface ModalProps {
-  isOpen: boolean;
-  onClose: () => void;
+  trigger: string;
   image: string;
   title: string;
   description: string;
@@ -14,17 +19,13 @@ interface ModalProps {
   buttonText: string;
 }
 
-const Modal = ({
-  isOpen,
-  onClose,
-  title,
-  description,
-  image,
-  items,
-  notice,
-  buttonText,
-}: ModalProps) => (
-  <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+const Modal = ({ trigger, title, description, image, items, notice, buttonText }: ModalProps) => (
+  <Dialog>
+    <DialogTrigger asChild>
+      <Button variant="outline" className="justify-self-start">
+        {trigger}
+      </Button>
+    </DialogTrigger>
     <DialogContent className="max-h-[90dvh] w-[calc(100%-3rem)] max-w-3xl gap-0 overflow-y-auto rounded-lg p-0 md:grid-cols-[2fr_3fr]">
       <img src={image} alt="" className="h-44 w-full object-cover object-top md:h-full" />
       <div className="space-y-4 p-7 text-sm leading-relaxed md:p-10">
