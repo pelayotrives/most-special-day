@@ -25,6 +25,7 @@ import ProgressBar from "../components/progress-bar";
 import Schedule from "../components/schedule";
 import Section from "../components/section";
 import ShootingStars from "../components/shooting-stars";
+import Welcome from "../components/welcome";
 
 export default function Page() {
   const [isInvitationOpen, setIsInvitationOpen] = useState(false);
@@ -46,6 +47,7 @@ export default function Page() {
   return (
     <>
       <Toaster position="top-right" containerAriaLabel="Notificaciones" />
+      <Welcome />
       <Header />
       <main>
         <Hero onTourEnd={showInvitation} />
@@ -62,10 +64,9 @@ export default function Page() {
           <ShootingStars className="night hidden" />
           <div className="shell relative flex flex-1 pt-16 lg:items-center lg:pt-0">
             <div className="relative z-10 space-y-6">
-              <h2 className="font-display text-xl italic">Tempus Fugit</h2>
-              <p className="font-display text-4xl leading-tight md:text-5xl md:leading-tight">
+              <h2 className="font-display text-4xl leading-tight md:text-5xl md:leading-tight">
                 ¡Gracias a todos!
-              </p>
+              </h2>
               <p className="max-w-xs leading-relaxed">
                 Querida familia y amigos: gracias por acompañarnos en un día que no olvidaremos.
               </p>
