@@ -4,6 +4,7 @@ import { MOTION_OK, whileHeld } from "@/lib/scroll";
 import Thanks from "../utils/thanks-strokes.json";
 import AudioButton from "./audio";
 import Handwriting, { PEN_STEPS } from "./handwriting";
+import Names from "./names";
 import Panel from "./panel";
 import PhotoTexture from "./photo-texture";
 import Tour from "./tour";
@@ -68,7 +69,7 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
       <div ref={root} className="shell flex flex-1 flex-col gap-8">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <h1 className="font-display text-5xl leading-none tracking-tight md:text-6xl lg:text-7xl lg:leading-none">
-            Esther <span className="italic text-ochre-dark">&</span> Javier
+            <Names />
           </h1>
           <div className="flex flex-wrap items-center gap-3">
             <p className="min-w-32 text-sm leading-6 lg:text-right">
