@@ -14,18 +14,18 @@ const DialogPortal = DialogPrimitive.Portal;
 
 const DialogClose = DialogPrimitive.Close;
 
-/** Round X in the colour of the text around it. Its place goes in `className`. */
+/** Bare X in the colour of the text around it, with a finger-sized area. Its place goes in `className`. */
 const DialogX = ({ className }: { className?: string }) => (
   <DialogPrimitive.Close
     className={cn(
-      "group/x absolute flex size-11 items-center justify-center rounded-full border border-[color-mix(in_srgb,currentColor_35%,transparent)] transition-colors hover:border-current focus:outline-none focus-visible:border-current focus-visible:ring-2 focus-visible:ring-current",
+      "group/x absolute flex size-11 items-center justify-center rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-current",
       className
     )}
   >
     <X
       aria-hidden
-      strokeWidth={1.25}
-      className="size-5 transition-transform duration-300 ease-out motion-safe:group-hover/x:rotate-90"
+      strokeWidth={1.5}
+      className="size-4 transition-transform duration-300 ease-out motion-safe:group-hover/x:rotate-90"
     />
     <span className="sr-only">Cerrar</span>
   </DialogPrimitive.Close>
@@ -67,7 +67,7 @@ const DialogContent = React.forwardRef<
     >
       {children}
       {/* On narrow screens it can sit on a photo */}
-      <DialogX className="right-3 top-3 max-md:bg-black/40 max-md:text-white max-md:backdrop-blur-md" />
+      <DialogX className="right-1 top-1 max-md:text-white max-md:[filter:drop-shadow(0_0_3px_rgb(0_0_0/0.8))]" />
     </DialogPrimitive.Content>
   </DialogPortal>
 ));

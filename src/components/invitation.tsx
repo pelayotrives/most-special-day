@@ -385,7 +385,7 @@ const Invitation = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
           <DialogTitle className="sr-only">Invitación de boda</DialogTitle>
           <Scene />
           {/* Inverts what is behind: white on the night, ink on the paper */}
-          <DialogX className="right-4 top-4 text-white mix-blend-difference sm:right-6 sm:top-6" />
+          <DialogX className="right-2 top-2 text-white mix-blend-difference sm:right-4 sm:top-4" />
         </DialogPrimitive.Content>
       </DialogPortal>
     </Dialog>
