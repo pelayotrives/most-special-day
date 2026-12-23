@@ -3,42 +3,42 @@
     "id": 1,
     "title": "Ribadeo",
     "description": "Municipio gastronómico con un precioso puerto",
-    "image": "/images/cosas-ribadeo.jpg",
+    "image": "/images/place-ribadeo.jpg",
     "link": "https://turismo.ribadeo.org/?idioma=es"
   },
   {
     "id": 2,
     "title": "Playa de Frexulfe",
     "description": "Playa declarada Monumento Natural desde el año 2002",
-    "image": "/images/cosas-playa-frexulfe.jpg",
+    "image": "/images/place-frexulfe-beach.jpg",
     "link": "https://www.turismoasturias.es/descubre/costa/playas/playa-de-frexulfe-frejulfe"
   },
   {
     "id": 3,
     "title": "Playa de Porcía",
     "description": "Playa recogida salpicada de rocas y con un pequeño islote",
-    "image": "/images/cosas-playa-porcia.jpg",
+    "image": "/images/place-porcia-beach.jpg",
     "link": "https://www.turismoasturias.es/descubre/costa/playas/playa-de-porcia"
   },
   {
     "id": 4,
     "title": "Faro de Ortiguera",
     "description": "Faro que ofrece unas vistas impresionantes a los acantilados",
-    "image": "/images/cosas-faro-san-agustin.jpg",
+    "image": "/images/place-san-agustin-lighthouse.jpg",
     "link": "https://www.asturnatura.com/turismo/guia/faro-de-ortiguera-1917"
   },
   {
     "id": 5,
     "title": "Senda Costa Naviega",
     "description": "Preciosa ruta costera de 20km entre Navia y Puerto de Vega",
-    "image": "/images/cosas-senda-costa.naviega.jpg",
+    "image": "/images/place-navia-coastal-path.jpg",
     "link": "https://www.turismoasturias.es/-/blogs/senda-costa-naviega-un-bello-recorrido-por-el-litoral-de-asturias"
   },
   {
     "id": 6,
     "title": "Cascada de Xurbeo",
     "description": "Ruta mágica por un valle en el Parque Histórico del Navia",
-    "image": "/images/cosas-cascada-de-xurbeo.jpg",
+    "image": "/images/place-xurbeo-waterfall.jpg",
     "link": "https://www.turismoasturias.es/descubre/naturaleza/rutas/senderismo/cascada-xurbeo"
   }
 ]

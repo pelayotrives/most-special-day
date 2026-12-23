@@ -277,7 +277,7 @@ export default function Page() {
         }}
         title="¿Te unes al reto runner?"
         description="Por supuesto, no podía faltar un poco de running antes del enlace. Acompáñanos en este reto y ¡corre por La Braña!"
-        image="/images/reto-runner.jpg"
+        image="/images/running-challenge.jpg"
         notice={{
           title: "La carrera ya se ha celebrado",
           text: "Las inscripciones están cerradas. ¡Gracias a todos los que corristeis con nosotros!",

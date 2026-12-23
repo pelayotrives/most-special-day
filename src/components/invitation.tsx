@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { gsap } from "gsap";
+import { Pinyon_Script } from "next/font/google";
 import { FileDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogPortal, DialogTitle } from "@/components/ui/dialog";
@@ -11,6 +12,9 @@ import ShootingStars from "./shooting-stars";
 import { Charcoal, STEPS } from "./sketch";
 import Watercolor, { type Paint } from "./watercolor";
 
+// Same kind of hand as the printed invitation; only fetched when the scene opens
+const script = Pinyon_Script({ subsets: ["latin"], weight: "400", preload: false });
+
 // The card is --w wide and the envelope 70% of it, both centred with the proportions of the PDF
 const CARD = "absolute inset-0 m-auto h-[calc(var(--w)*0.696)] w-[--w]";
 const ENVELOPE = "envelope absolute inset-0 m-auto h-[calc(var(--w)*0.487)] w-[calc(var(--w)*0.7)]";
@@ -20,12 +24,51 @@ const FLAP = "M0.6 0H99.4L55 39.5Q50 43.5 45 39.5Z";
 const WAX =
   "M93.8 41.6Q97.2 50.0 93.9 58.4Q90.5 66.8 86.6 74.8Q82.8 82.8 74.5 86.1Q66.3 89.4 58.2 92.5Q50.0 95.6 40.8 95.0Q31.6 94.5 25.1 87.9Q18.7 81.3 14.5 73.9Q10.2 66.5 6.7 58.2Q3.2 50.0 5.7 41.3Q8.1 32.7 14.1 26.3Q20.0 20.0 25.9 13.1Q31.9 6.2 40.9 5.2Q50.0 4.1 58.3 7.0Q66.6 9.9 75.2 13.1Q83.8 16.2 87.1 24.7Q90.3 33.3 93.8 41.6Z";
 
-/** Shared by every piece of the envelope: paper grain, wax relief and the shading of the folds. */
+/** Shared by the whole scene: paper grain, wax relief, the shading of the folds and wet ink. */
 const Materials = () => (
   <svg aria-hidden className="absolute size-0">
     <pattern id="paper" width="26" height="26" patternUnits="userSpaceOnUse">
       <image href="/images/paper.webp" width="26" height="26" />
     </pattern>
+    <filter id="ink" x="-5%" y="-10%" width="110%" height="120%" colorInterpolationFilters="sRGB">
+      {/* The fibres of the paper pull the edge of each stroke */}
+      <feTurbulence type="fractalNoise" baseFrequency="0.14" numOctaves="2" result="fibres" />
+      <feDisplacementMap
+        in="SourceGraphic"
+        in2="fibres"
+        scale="1.5"
+        xChannelSelector="R"
+        yChannelSelector="G"
+        result="stroke"
+      />
+      {/* Paler inside than at the rim, where the ink dries last */}
+      <feGaussianBlur in="stroke" stdDeviation="1.6" result="inside" />
+      <feComposite
+        in="stroke"
+        in2="inside"
+        operator="arithmetic"
+        k2="1.12"
+        k3="-0.3"
+        result="rim"
+      />
+      {/* The nib runs dry and is loaded again */}
+      <feTurbulence type="fractalNoise" baseFrequency="0.018 0.03" numOctaves="2" seed="4" />
+      <feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  2.4 0 0 0 -0.32" result="load" />
+      <feComposite in="rim" in2="load" operator="in" result="uneven" />
+      <feComponentTransfer in="rim" result="base">
+        <feFuncA type="linear" slope="0.72" />
+      </feComponentTransfer>
+      {/* What the paper soaks up around the stroke */}
+      <feGaussianBlur in="stroke" stdDeviation="2.4" result="soaked" />
+      <feComponentTransfer in="soaked" result="halo">
+        <feFuncA type="linear" slope="0.2" />
+      </feComponentTransfer>
+      <feMerge>
+        <feMergeNode in="halo" />
+        <feMergeNode in="base" />
+        <feMergeNode in="uneven" />
+      </feMerge>
+    </filter>
     <filter id="wax" x="-10%" y="-10%" width="120%" height="120%" colorInterpolationFilters="sRGB">
       <feGaussianBlur in="SourceAlpha" stdDeviation="3" result="relief" />
       <feSpecularLighting
@@ -78,6 +121,7 @@ const Scene = () => {
 
   useLayoutEffect(() => {
     const mm = gsap.matchMedia(root);
+    const painting = paint.current!;
     mm.add({ motion: MOTION_OK, still: "(prefers-reduced-motion: reduce)" }, (context) => {
       // Small enough to fit in the envelope until it comes out
       gsap.set(".card", { scale: 0.64 });
@@ -110,11 +154,11 @@ const Scene = () => {
         farewell.current = () => {
           gsap.set(".mail, .download", { autoAlpha: 0 });
           gsap.set(".thanks", { autoAlpha: 1 });
-          paint.current?.(1);
+          painting(1);
         };
         return () => {
           gsap.set(".mail, .download, .thanks", { clearProps: "all" });
-          paint.current?.(0);
+          painting(0);
         };
       }
 
@@ -133,6 +177,12 @@ const Scene = () => {
         context.add(() => {
           float.kill();
           const wash = { t: 0 };
+          const offset = (axis: "x" | "y") => {
+            const words = root.current!.querySelector(".thanks p")!.getBoundingClientRect();
+            return axis === "x"
+              ? words.x + (words.width - window.innerWidth) / 2
+              : words.y + (words.height - window.innerHeight) / 2;
+          };
           gsap
             .timeline()
             .to(".card", { yPercent: -24, rotation: 0, duration: 0.3 })
@@ -140,6 +190,9 @@ const Scene = () => {
             .addLabel("melt")
             .to(".mail", {
               scale: 0.4,
+              // Towards the words it turns into
+              x: () => offset("x"),
+              y: () => offset("y"),
               filter: "blur(24px)",
               autoAlpha: 0,
               duration: 0.9,
@@ -160,7 +213,7 @@ const Scene = () => {
             )
             .to(
               wash,
-              { t: 1, duration: 7, ease: "none", onUpdate: () => paint.current?.(wash.t) },
+              { t: 1, duration: 9, ease: "none", onUpdate: () => painting(wash.t) },
               "melt+=0.2"
             )
             .from(".thanks time", { autoAlpha: 0, y: 12, duration: 0.8 }, "melt+=2")
@@ -197,8 +250,33 @@ const Scene = () => {
         {/* Warm light around the envelope */}
         <div className="absolute inset-0 bg-[radial-gradient(circle,hsl(var(--ochre)/0.18),transparent_60%)]" />
         <ShootingStars className="z-0" />
-        {/* Transparent until it starts to be painted */}
-        <Watercolor ref={paint} />
+        <Watercolor ref={paint}>
+          <div
+            role="status"
+            className="thanks invisible flex max-w-xl flex-col items-center px-6 text-center text-[#23263f] mix-blend-multiply landscape:mb-[1.6vw] landscape:w-[38vw]"
+          >
+            <div className={`${script.className} flex flex-col items-center [filter:url(#ink)]`}>
+              <p className="text-balance text-4xl leading-tight sm:text-5xl xl:text-6xl xl:leading-tight 2xl:text-7xl 2xl:leading-tight">
+                Gracias por haber sido parte de este momento
+              </p>
+              <time dateTime="2025-07-12" className="mt-4 text-2xl xl:mt-6 xl:text-4xl">
+                12/07/2025
+              </time>
+            </div>
+            <svg
+              aria-hidden
+              viewBox="25 5 155 110"
+              className="mt-4 w-24 overflow-visible fill-none stroke-current xl:mt-6 xl:w-36"
+            >
+              <Charcoal id="charcoal-rings" />
+              <g filter="url(#charcoal-rings)">
+                {Rings.map(({ d, w, o }, i) => (
+                  <path key={i} d={d} strokeWidth={w * 1.5} opacity={o} pathLength={STEPS} />
+                ))}
+              </g>
+            </svg>
+          </div>
+        </Watercolor>
         <div className="mail absolute inset-0">
           <svg
             aria-hidden
@@ -279,29 +357,6 @@ const Scene = () => {
               </span>
             </div>
           </div>
-        </div>
-        <div
-          role="status"
-          className="thanks invisible absolute inset-0 m-auto portrait:bottom-[85vw] flex h-fit max-w-3xl flex-col items-center px-7 text-center font-display text-foreground"
-        >
-          <p className="text-balance text-4xl italic leading-tight md:text-6xl md:leading-tight">
-            Gracias por haber sido parte de este momento
-          </p>
-          <time dateTime="2025-07-12" className="mt-6 text-2xl tabular-nums md:text-3xl">
-            12/07/2025
-          </time>
-          <svg
-            aria-hidden
-            viewBox="25 5 155 110"
-            className="mt-4 w-40 overflow-visible fill-none stroke-current md:w-48"
-          >
-            <Charcoal id="charcoal-rings" />
-            <g filter="url(#charcoal-rings)">
-              {Rings.map(({ d, w, o }, i) => (
-                <path key={i} d={d} strokeWidth={w * 1.5} opacity={o} pathLength={STEPS} />
-              ))}
-            </g>
-          </svg>
         </div>
         {/* Same pill as the dock of the automatic tour */}
         <div className="download absolute inset-x-0 bottom-6 z-10 flex justify-center">
