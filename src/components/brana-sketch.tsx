@@ -73,7 +73,7 @@ const BranaSketch = ({ panelId, className }: { panelId: string; className?: stri
         strokes = data.map(({ d, ...stroke }) => ({ ...stroke, path: new Path2D(d) }));
         draw();
       })
-      .catch((error) => console.error("No se ha podido cargar el boceto de La Braña:", error));
+      .catch((error) => console.error("The sketch of La Braña could not be loaded:", error));
 
     const observer = new ResizeObserver(() => {
       const ratio = Math.min(window.devicePixelRatio, 2);

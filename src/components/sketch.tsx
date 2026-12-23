@@ -53,7 +53,7 @@ const Sketch = ({ id }: { id: string }) => {
     mm.add(WIDE, () => {
       import("../utils/sketches.json")
         .then(({ default: sketches }) => setStrokes(sketches[id as keyof typeof sketches] ?? []))
-        .catch((error) => console.error("No se han podido cargar los bocetos:", error));
+        .catch((error) => console.error("The sketches could not be loaded:", error));
     });
     return () => mm.revert();
   }, [id]);

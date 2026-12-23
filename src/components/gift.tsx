@@ -23,7 +23,7 @@ const copyIban = () =>
     .writeText(IBAN)
     .then(() => toast.success("¡IBAN copiado!"))
     .catch((err) => {
-      console.error("Error al copiar el IBAN: ", err);
+      console.error("The IBAN could not be copied:", err);
       toast.error("No se ha podido copiar el IBAN");
     });
 

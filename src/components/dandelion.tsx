@@ -76,7 +76,7 @@ const Dandelion = ({ panelId, className }: { panelId: string; className?: string
         draw = createMorph(canvas, images);
         draw?.(morph.t);
       })
-      .catch((error) => console.error("No se ha podido cargar el diente de león:", error));
+      .catch((error) => console.error("The dandelion could not be loaded:", error));
 
     const mm = gsap.matchMedia();
     mm.add({ motion: MOTION_OK, still: "(prefers-reduced-motion: reduce)" }, (context) => {

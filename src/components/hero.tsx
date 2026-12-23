@@ -3,12 +3,12 @@ import { gsap } from "gsap";
 import { MOTION_OK, whileHeld } from "@/lib/scroll";
 import Thanks from "../utils/thanks-strokes.json";
 import AudioButton from "./audio";
+import Handwriting, { PEN_STEPS } from "./handwriting";
 import Panel from "./panel";
 import PhotoTexture from "./photo-texture";
 import Tour from "./tour";
 
-// GSAP rounds strokeDashoffset to integers: with pathLength 1 the stroke would pop in at once
-const PEN_STEPS = 10000;
+const PENS = Thanks.glyphs.flatMap(({ pens }) => pens);
 const PRINT_SHADOW = "0 10px 30px rgb(0 0 0 / 0.35)";
 
 const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
@@ -41,8 +41,8 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
 
       // Each stroke lasts as long as it measures, so the hand writes at a constant speed
       let at = 1;
-      gsap.utils.toArray<SVGPathElement>("figure path").forEach((path, i) => {
-        const duration = Thanks.strokes[i].length / 5000;
+      gsap.utils.toArray<SVGPathElement>("figure .pen").forEach((path, i) => {
+        const duration = PENS[i].length / 2300;
         tl.set(path, { opacity: 1 }, at);
         tl.fromTo(path, { strokeDashoffset: PEN_STEPS }, { strokeDashoffset: 0, duration }, at);
         at += duration;
@@ -110,22 +110,13 @@ const Hero = ({ onTourEnd }: { onTourEnd: () => void }) => {
           />
           <div className="shade absolute inset-0 bg-gradient-to-t from-black/85 via-black/50 to-transparent motion-safe:opacity-0" />
           <PhotoTexture className="texture opacity-80 motion-safe:opacity-0" />
-          <svg
+          <Handwriting
+            writing={Thanks}
             role="img"
             aria-label="¡Gracias por haberlo hecho posible!"
-            viewBox={Thanks.viewBox}
-            className="absolute inset-x-0 bottom-[6%] mx-auto w-11/12 max-w-3xl fill-none stroke-white stroke-[46] [stroke-linecap:round] [stroke-linejoin:round] md:stroke-[34]"
-          >
-            {Thanks.strokes.map(({ d }) => (
-              <path
-                key={d}
-                d={d}
-                pathLength={PEN_STEPS}
-                strokeDasharray={PEN_STEPS}
-                className="motion-safe:opacity-0"
-              />
-            ))}
-          </svg>
+            penClassName="motion-safe:opacity-0"
+            className="absolute inset-x-0 bottom-[5%] mx-auto w-11/12 max-w-3xl text-white"
+          />
           <div className="frame absolute inset-0 border-white motion-reduce:border-[6px] lg:motion-reduce:border-[11px]" />
         </figure>
       </div>

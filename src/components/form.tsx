@@ -101,7 +101,7 @@ export default function Contact() {
       toast.success("¡Correo enviado con éxito!");
       reset();
     } catch (error) {
-      console.error("Error al enviar el correo:", error);
+      console.error("The email could not be sent:", error);
       toast.error("¡Hubo un error al enviar el correo!");
     }
   };

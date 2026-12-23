@@ -1,19 +1,17 @@
 import { useLayoutEffect, useRef } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { gsap } from "gsap";
-import { Pinyon_Script } from "next/font/google";
 import { FileDown, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogPortal, DialogTitle } from "@/components/ui/dialog";
 import { throwConfetti } from "@/lib/confetti";
 import { MOTION_OK } from "@/lib/scroll";
+import Farewell from "../utils/farewell-strokes.json";
 import Rings from "../utils/rings-strokes.json";
+import Handwriting, { PEN_STEPS } from "./handwriting";
 import ShootingStars from "./shooting-stars";
 import { Charcoal, STEPS } from "./sketch";
 import Watercolor, { type Paint } from "./watercolor";
-
-// Same kind of hand as the printed invitation; only fetched when the scene opens
-const script = Pinyon_Script({ subsets: ["latin"], weight: "400", preload: false });
 
 // The card is --w wide and the envelope 70% of it, both centred with the proportions of the PDF
 const CARD = "absolute inset-0 m-auto h-[calc(var(--w)*0.696)] w-[--w]";
@@ -177,8 +175,21 @@ const Scene = () => {
         context.add(() => {
           float.kill();
           const wash = { t: 0 };
+          // Each stroke lasts as long as it measures, so the hand writes at a constant speed
+          const write = () => {
+            const writing = gsap.timeline({ defaults: { ease: "none" } });
+            const lengths = Object.values(Farewell).flatMap(({ glyphs }) =>
+              glyphs.flatMap(({ pens }) => pens.map(({ length }) => length))
+            );
+            gsap.utils.toArray<SVGPathElement>(".pen", root.current).forEach((pen, i) => {
+              writing
+                .set(pen, { opacity: 1 })
+                .to(pen, { strokeDashoffset: 0, duration: lengths[i] / 7500 });
+            });
+            return writing;
+          };
           const offset = (axis: "x" | "y") => {
-            const words = root.current!.querySelector(".thanks p")!.getBoundingClientRect();
+            const words = root.current!.querySelector(".words")!.getBoundingClientRect();
             return axis === "x"
               ? words.x + (words.width - window.innerWidth) / 2
               : words.y + (words.height - window.innerHeight) / 2;
@@ -199,26 +210,16 @@ const Scene = () => {
               ease: "power2.in",
             })
             .set(".thanks", { autoAlpha: 1 }, "melt")
-            .fromTo(
-              ".thanks p",
-              { scale: 0.6, filter: "blur(24px)", autoAlpha: 0 },
-              {
-                scale: 1,
-                filter: "blur(0px)",
-                autoAlpha: 1,
-                duration: 1.3,
-                ease: "power2.out",
-              },
-              "melt+=0.9"
-            )
+            // The envelope blurs into the spot where the nib starts to write
+            .set(".pen", { opacity: 0, strokeDashoffset: PEN_STEPS }, "melt")
+            .add(write(), "melt+=0.8")
             .to(
               wash,
               { t: 1, duration: 9, ease: "none", onUpdate: () => painting(wash.t) },
               "melt+=0.2"
             )
-            .from(".thanks time", { autoAlpha: 0, y: 12, duration: 0.8 }, "melt+=2")
             .fromTo(
-              ".thanks path",
+              ".rings path",
               { strokeDasharray: STEPS, strokeDashoffset: STEPS },
               {
                 strokeDashoffset: 0,
@@ -226,7 +227,7 @@ const Scene = () => {
                 ease: "power1.inOut",
                 stagger: { amount: 2.4 },
               },
-              "melt+=2.2"
+              "melt+=5.6"
             );
         });
     });
@@ -253,28 +254,34 @@ const Scene = () => {
         <Watercolor ref={paint}>
           <div
             role="status"
-            className="thanks invisible flex max-w-xl flex-col items-center px-6 text-center text-[#23263f] mix-blend-multiply landscape:mb-[1.6vw] landscape:w-[38vw]"
+            className="thanks invisible flex flex-col items-center text-[#23263f] mix-blend-multiply"
           >
-            <div className={`${script.className} flex flex-col items-center [filter:url(#ink)]`}>
-              <p className="text-balance text-4xl leading-tight sm:text-5xl xl:text-6xl xl:leading-tight 2xl:text-7xl 2xl:leading-tight">
-                Gracias por haber sido parte de este momento
-              </p>
-              <time dateTime="2025-07-12" className="mt-4 text-2xl xl:mt-6 xl:text-4xl">
-                12/07/2025
-              </time>
-            </div>
-            <svg
+            <p className="sr-only">Gracias por haber sido parte de este momento, 12/07/2025</p>
+            {/* One line on wide screens and two on tall ones */}
+            <div
               aria-hidden
-              viewBox="25 5 155 110"
-              className="mt-4 w-24 overflow-visible fill-none stroke-current xl:mt-6 xl:w-36"
+              className="words flex items-center [filter:url(#ink)] portrait:flex-col [&_svg]:h-[min(6vw,10dvh)] [&_svg]:overflow-visible portrait:[&_svg]:h-[min(16vw,9dvh)]"
             >
-              <Charcoal id="charcoal-rings" />
-              <g filter="url(#charcoal-rings)">
-                {Rings.map(({ d, w, o }, i) => (
-                  <path key={i} d={d} strokeWidth={w * 1.5} opacity={o} pathLength={STEPS} />
-                ))}
-              </g>
-            </svg>
+              <Handwriting writing={Farewell.start} />
+              <Handwriting writing={Farewell.end} />
+            </div>
+            <div aria-hidden className="mt-[1.5dvh] flex items-center gap-[1.5em]">
+              <Handwriting
+                writing={Farewell.date}
+                className="h-[min(3.6vw,6dvh)] overflow-visible [filter:url(#ink)] portrait:h-[min(9vw,5dvh)]"
+              />
+              <svg
+                viewBox="25 5 155 110"
+                className="rings h-[max(3.5rem,9dvh)] overflow-visible fill-none stroke-current"
+              >
+                <Charcoal id="charcoal-rings" />
+                <g filter="url(#charcoal-rings)">
+                  {Rings.map(({ d, w, o }, i) => (
+                    <path key={i} d={d} strokeWidth={w * 1.5} opacity={o} pathLength={STEPS} />
+                  ))}
+                </g>
+              </svg>
+            </div>
           </div>
         </Watercolor>
         <div className="mail absolute inset-0">

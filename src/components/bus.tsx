@@ -206,7 +206,7 @@ const Bus = ({ panelId }: { panelId: string }) => {
         bus.style.visibility = "hidden";
         observer.observe(canvas);
       })
-      .catch((error) => console.error("No se ha podido cargar el autobús:", error));
+      .catch((error) => console.error("The bus could not be loaded:", error));
 
     const mm = gsap.matchMedia();
     mm.add(MOTION_OK, () => {

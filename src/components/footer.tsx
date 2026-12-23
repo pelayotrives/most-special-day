@@ -28,7 +28,7 @@ const Footer = ({ onInvitation }: { onInvitation: () => void }) => (
       </div>
       <div className="mt-16 flex items-center justify-between gap-6 border-t border-background/20 pt-6 text-sm">
         <p className="whitespace-nowrap">La Braña, Asturias</p>
-        <div className="flex flex-wrap justify-end gap-x-6 gap-y-3">
+        <div className="flex flex-wrap justify-end gap-x-6 gap-y-3 max-[426px]:gap-x-1">
           <button
             type="button"
             onClick={onInvitation}

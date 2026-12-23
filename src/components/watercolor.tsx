@@ -222,7 +222,7 @@ const createWashes = (canvas: HTMLCanvasElement, photo: HTMLImageElement) => {
 export type Paint = (progress: number) => void;
 
 /**
- * Sheet of paper on which the sanctuary of La Braña is drawn and painted live, beside `children`.
+ * Sheet of paper on which the sanctuary of La Braña is drawn and painted live, above `children`.
  * `ref` receives how to paint it from 0 to 1; at 0 it is transparent.
  */
 const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactNode }) => {
@@ -279,7 +279,7 @@ const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactN
         ].map(({ d, w, o }) => ({ path: new Path2D(d), w, o }));
         redraw();
       })
-      .catch((error) => console.error("No se ha podido cargar la acuarela:", error));
+      .catch((error) => console.error("The watercolour could not be loaded:", error));
 
     const observer = new ResizeObserver(() => {
       const ratio = Math.min(window.devicePixelRatio, 1.5);
@@ -303,13 +303,13 @@ const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactN
   return (
     <>
       <canvas ref={sheet} aria-hidden className="absolute inset-0 size-full" />
-      <div className="absolute inset-0 flex items-center justify-center gap-[2vw] portrait:flex-col portrait:gap-[2dvh]">
-        {children}
+      <div className="absolute inset-0 flex flex-col items-center justify-center">
         <canvas
           ref={pencil}
           aria-hidden
-          className="aspect-[540/390] w-[min(56vw,120dvh)] shrink-0 mix-blend-multiply portrait:w-[min(96vw,70dvh)]"
+          className="aspect-[540/390] w-[min(62vw,92dvh)] shrink-0 mix-blend-multiply portrait:w-[min(98vw,76dvh)]"
         />
+        {children}
       </div>
     </>
   );
