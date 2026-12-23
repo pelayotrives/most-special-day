@@ -110,7 +110,12 @@ const Sheet = ({ d, shade, className }: { d: string; shade: string; className: s
   </g>
 );
 
-const Scene = () => {
+const toTop = () => window.scrollTo({ top: 0, behavior: "instant" });
+
+type Leave = ((close: () => void) => void) | null;
+
+/** `leave` receives how to go from the painting back to the top of the page, once there is a painting. */
+const Scene = ({ leave }: { leave: React.RefObject<Leave> }) => {
   const root = useRef<HTMLDivElement>(null);
   const paint = useRef<Paint>(null);
   const farewell = useRef<(() => void) | null>(null);
@@ -151,6 +156,10 @@ const Scene = () => {
           gsap.set(".mail, .download", { autoAlpha: 0 });
           gsap.set(".thanks", { autoAlpha: 1 });
           painting(1);
+          leave.current = (close) => {
+            toTop();
+            close();
+          };
         };
         return () => {
           gsap.set(".mail, .download, .thanks", { clearProps: "all" });
@@ -172,7 +181,7 @@ const Scene = () => {
       farewell.current = () =>
         context.add(() => {
           float.kill();
-          const wash = { t: 0 };
+          const wash = { t: 0, leaving: 0 };
           // Each stroke lasts as long as it measures, so the hand writes at a constant speed
           const write = () => {
             const writing = gsap.timeline({ defaults: { ease: "none" } });
@@ -192,7 +201,7 @@ const Scene = () => {
               ? words.x + (words.width - window.innerWidth) / 2
               : words.y + (words.height - window.innerHeight) / 2;
           };
-          gsap
+          const painted = gsap
             .timeline()
             .to(".card", { yPercent: -24, rotation: 0, duration: 0.3 })
             .add(tl.tweenTo("sealed", { duration: 3.2, ease: "power1.inOut" }))
@@ -216,10 +225,40 @@ const Scene = () => {
               { t: 1, duration: 9, ease: "none", onUpdate: () => painting(wash.t) },
               "melt+=0.2"
             );
+          leave.current = (close) => {
+            // Until the paper covers the night there is nothing to dissolve
+            if (wash.t < 0.16) return close();
+            painted.kill();
+            toTop();
+            context.add(() => {
+              gsap.set(".night", { autoAlpha: 0 });
+              gsap
+                .timeline({ onComplete: close })
+                .to(".thanks", { autoAlpha: 0, filter: "blur(16px)", duration: 1.1 })
+                .to(
+                  root.current!.parentElement!.querySelector(":scope > button"),
+                  { autoAlpha: 0, duration: 0.5 },
+                  0
+                )
+                .to(
+                  wash,
+                  {
+                    leaving: 1,
+                    duration: 4.4,
+                    ease: "sine.inOut",
+                    onUpdate: () => painting(wash.t, wash.leaving),
+                  },
+                  0
+                );
+            });
+          };
         });
     });
-    return () => mm.revert();
-  }, []);
+    return () => {
+      leave.current = null;
+      mm.revert();
+    };
+  }, [leave]);
 
   const onDownload = () => {
     throwConfetti();
@@ -231,13 +270,13 @@ const Scene = () => {
 
   return (
     <div ref={root} className="absolute inset-0 overflow-hidden [--w:min(88vw,78dvh,60rem)]">
-      <span className="half absolute inset-x-0 top-0 h-[50.1%] bg-foreground" />
-      <span className="half absolute inset-x-0 bottom-0 h-[50.1%] bg-foreground" />
+      <span className="half night absolute inset-x-0 top-0 h-[50.1%] bg-foreground" />
+      <span className="half night absolute inset-x-0 bottom-0 h-[50.1%] bg-foreground" />
       <div className="scene absolute inset-0">
         <Materials />
         {/* Warm light around the envelope */}
-        <div className="absolute inset-0 bg-[radial-gradient(circle,hsl(var(--ochre)/0.18),transparent_60%)]" />
-        <ShootingStars className="z-0" />
+        <div className="night absolute inset-0 bg-[radial-gradient(circle,hsl(var(--ochre)/0.18),transparent_60%)]" />
+        <ShootingStars className="night z-0" />
         <Watercolor ref={paint}>
           <div
             role="status"
@@ -363,9 +402,18 @@ const Scene = () => {
 /** Farewell after the modal: an envelope opens over black and leaves the invitation floating. */
 const Invitation = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) => {
   const opener = useRef<Element | null>(null);
+  const leave = useRef<Leave>(null);
+
+  const close = () => {
+    const dissolve = leave.current;
+    // A second press does not wait for the transition
+    leave.current = null;
+    if (dissolve) dissolve(onClose);
+    else onClose();
+  };
 
   return (
-    <Dialog open={isOpen} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={isOpen} onOpenChange={(open) => !open && close()}>
       <DialogPortal>
         <DialogPrimitive.Content
           aria-describedby={undefined}
@@ -379,11 +427,13 @@ const Invitation = ({ isOpen, onClose }: { isOpen: boolean; onClose: () => void 
           // There is no DialogTrigger for Radix to give the focus back to
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            (opener.current as HTMLElement | null)?.focus({ preventScroll: true });
+            // The painting leaves at the top of the page, far from the button in the footer
+            if (window.scrollY)
+              (opener.current as HTMLElement | null)?.focus({ preventScroll: true });
           }}
         >
           <DialogTitle className="sr-only">Invitación de boda</DialogTitle>
-          <Scene />
+          <Scene leave={leave} />
           {/* Inverts what is behind: white on the night, ink on the paper */}
           <DialogX className="right-2 top-2 text-white mix-blend-difference sm:right-4 sm:top-4" />
         </DialogPrimitive.Content>

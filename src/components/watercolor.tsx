@@ -139,6 +139,57 @@ void main() {
   color = vec4(paper * exp(-absorbed), 1.) * sheet;
 }`;
 
+// The finished painting gets wet again: it softens, runs until it fills the screen and dries up
+const DISSOLVE = `
+uniform sampler2D painting;
+uniform vec2 size;
+uniform vec4 box;
+uniform float ratio, leave;
+
+void main() {
+  vec2 at = vec2(uv.x, 1. - uv.y);
+  vec2 shape = size / sqrt(size.x * size.y);
+  float wet = smoothstep(0., .6, leave);
+
+  // Every point ends up looking inside the painting, so the drawing itself grows to the edges
+  // On tall screens, a narrower part of it, so that it stretches less
+  float side = size.x < size.y ? .09 : 0.;
+  vec2 from = box.xy + box.zw * vec2(.17 + side, .1), to = box.xy + box.zw * vec2(.88 - side, .93);
+  float grown = smoothstep(0., 1., leave * 1.9 - noise(at * shape * 2.6 + 3.) * .4);
+  vec2 p = mix(at, mix(from, to, at), grown);
+
+  // The water drags the pigment along
+  for (int i = 0; i < 5; i++) {
+    vec2 f = p * shape * 5. + float(i) * 1.7;
+    vec2 pull = vec2(noise(f + leave * 1.2), noise(f + 40. - leave * 1.2)) - .5;
+    pull += (vec2(noise(f * 2.3 + 11.), noise(f * 2.3 + 70.)) - .5) * .2;
+    p += pull * .055 * wet / shape;
+  }
+
+  float radius = .085 * wet * wet;
+  float blur = max(0., log2(radius * size.y / 4. + 1e-4));
+  vec3 paint = vec3(0.);
+  for (int i = 0; i < 32; i++) {
+    float turn = float(i) * 2.39996;
+    paint += textureLod(painting, p + vec2(cos(turn), sin(turn)) * sqrt((float(i) + .5) / 32.) * radius / shape, blur).rgb;
+  }
+  paint /= 32.;
+
+  // Blurring mixes the colours with white and with each other: take out the grey and the colour is back
+  vec3 paper = vec3(.965, .945, .906);
+  vec3 pigment = -log(clamp(paint / paper, .02, 1.));
+  pigment -= min(pigment.r, min(pigment.g, pigment.b)) * .7 * wet;
+  pigment *= 1. + .8 * wet;
+  vec2 css = at * size / ratio;
+  float lit = noise(css * .42) - noise((css + 1.1) * .42);
+  paper *= 1. + lit * .04 * wet;
+
+  // It dries first where there is less paint
+  float load = dot(pigment, vec3(.333));
+  float gone = smoothstep(0., .75, (leave - .52) * 3.9 - min(load, .8) * .9 - noise(at * shape * 3. + 50.) * .35);
+  color = vec4(paper * exp(-pigment), 1.) * (1. - gone);
+}`;
+
 type Stroke = { path: Path2D; w: number; o: number };
 type Fill = { d: string; c: string };
 
@@ -199,7 +250,11 @@ const createWashes = (canvas: HTMLCanvasElement, photo: HTMLImageElement, people
   gl.uniform1i(uniform("patches"), 1);
   gl.uniform1i(uniform("people"), 2);
   const [size, box, ratio, t] = ["size", "box", "ratio", "t"].map(uniform);
-  return (progress: number, view: HTMLElement) => {
+
+  let dissolving: ReturnType<typeof fullCanvasShader> = null;
+  const paint = (progress: number, view: HTMLElement) => {
+    // The scene is over: there is no way back from a dissolved painting
+    if (dissolving) return;
     const scale = canvas.width / canvas.clientWidth;
     gl.viewport(0, 0, canvas.width, canvas.height);
     gl.uniform2f(size, canvas.width, canvas.height);
@@ -214,20 +269,63 @@ const createWashes = (canvas: HTMLCanvasElement, photo: HTMLImageElement, people
     gl.uniform1f(t, progress);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   };
+
+  /** Dissolves what `paint` last left on the canvas, with the pencil drawing on top. */
+  const dissolve = (leaving: number, drawing: HTMLCanvasElement) => {
+    const { offsetLeft, offsetTop, offsetWidth, offsetHeight } = drawing;
+    const { clientWidth, clientHeight } = canvas;
+    if (!dissolving) {
+      const picture = document.createElement("canvas");
+      picture.width = canvas.width;
+      picture.height = canvas.height;
+      const context = picture.getContext("2d")!;
+      context.drawImage(canvas, 0, 0);
+      context.scale(canvas.width / clientWidth, canvas.height / clientHeight);
+      context.globalCompositeOperation = "multiply";
+      context.drawImage(drawing, offsetLeft, offsetTop, offsetWidth, offsetHeight);
+      drawing.style.visibility = "hidden";
+      texture(3, picture);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      dissolving = fullCanvasShader(gl, DISSOLVE);
+      if (!dissolving) return;
+      gl.uniform1i(dissolving("painting"), 3);
+    }
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    gl.uniform2f(dissolving("size"), canvas.width, canvas.height);
+    gl.uniform4f(
+      dissolving("box"),
+      offsetLeft / clientWidth,
+      offsetTop / clientHeight,
+      offsetWidth / clientWidth,
+      offsetHeight / clientHeight
+    );
+    gl.uniform1f(dissolving("ratio"), canvas.width / clientWidth);
+    gl.uniform1f(dissolving("leave"), leaving);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  };
+  return { paint, dissolve };
 };
 
-export type Paint = (progress: number) => void;
+export type Paint = (progress: number, leaving?: number) => void;
 
 /**
  * Sheet of paper on which the wedding at La Braña is drawn and painted live, above `children`.
  * `ref` receives how to paint it from 0 to 1; at 0 it is transparent.
+ * `leaving`, also from 0 to 1, makes the painting run over the whole sheet and dry up.
  */
 const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactNode }) => {
   const sheet = useRef<HTMLCanvasElement>(null);
   const pencil = useRef<HTMLCanvasElement>(null);
   const paint = useRef<Paint>(null);
 
-  useImperativeHandle(ref, () => (progress) => paint.current?.(progress), []);
+  useImperativeHandle(
+    ref,
+    () =>
+      (...args) =>
+        paint.current?.(...args),
+    []
+  );
 
   useEffect(() => {
     const canvas = sheet.current!;
@@ -237,12 +335,17 @@ const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactN
     let strokes: Stroke[] = [];
     let drawn = 0;
     let progress = 0;
+    let leaving = 0;
     let cancelled = false;
 
     const redraw = () => {
       // Without WebGL, plain paper keeps the dark words readable
-      if (washes) washes(progress, drawing);
-      else canvas.style.background = progress ? PAPER : "";
+      if (washes && leaving) washes.dissolve(leaving, drawing);
+      else if (washes) washes.paint(progress, drawing);
+      else {
+        canvas.style.background = progress ? PAPER : "";
+        canvas.style.opacity = `${1 - leaving}`;
+      }
 
       const until = Math.round(Math.min(progress / DRAWING, 1) * strokes.length);
       if (until < drawn) {
@@ -261,8 +364,9 @@ const Watercolor = ({ ref, children }: { ref: Ref<Paint>; children: React.ReactN
         context.stroke(path);
       }
     };
-    paint.current = (value) => {
+    paint.current = (value, away = 0) => {
       progress = value;
+      leaving = away;
       redraw();
     };
 
